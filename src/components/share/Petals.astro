@@ -182,7 +182,7 @@
     const spawn = (front: boolean, anywhere: boolean): Petal => {
       const z = front ? rand(0.45, 1) : rand(0, 0.4);
       const r = Math.random();
-      const kind = r < 0.38 ? 2 : r < 0.75 ? 0 : 1;
+      const kind = r < 0.22 ? 2 : r < 0.68 ? 0 : 1;
       const w = front ? W : BW;
       const h = front ? H : BH;
       return {
@@ -191,7 +191,7 @@
         z,
         // 0 pétalo, 1 sépalo, 2 flor completa
         kind: kind,
-        size: (kind === 2 ? 2 : 1.15) * (12 + z * 34),
+        size: (kind === 2 ? 1.45 : 0.95) * (10 + z * 26),
         color: pickPalette(),
         rot: rand(0, Math.PI * 2),
         spin: rand(-1.4, 1.4),
@@ -244,8 +244,8 @@
       [BW, BH] = fit(back, bctx);
       [W, H] = fit(front, fctx);
       const area = (W * H) / 1e6; // megapíxeles del viewport
-      backPetals = Array.from({ length: Math.round(16 + area * 12) }, () => spawn(false, true));
-      frontPetals = Array.from({ length: Math.round(8 + area * 8) }, () => spawn(true, true));
+      backPetals = Array.from({ length: Math.round(9 + area * 7) }, () => spawn(false, true));
+      frontPetals = Array.from({ length: Math.round(4 + area * 4) }, () => spawn(true, true));
     };
 
     // Interacción
