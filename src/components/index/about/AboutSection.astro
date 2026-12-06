@@ -25,12 +25,11 @@ const { t = (k: string) => k } = Astro.props as Props;
     </figure>
 
     <div class="md:col-span-7">
-      <h2 class="type-h2">{t("about_title")}</h2>
-      <div class="mt-5 h-1 w-16 rounded-full bg-[#800020]" aria-hidden="true"></div>
+      <h2 class="type-h2 chapter-heading">{t("about_title")}</h2>
       <div class="mt-8 max-w-xl space-y-5">
         <p class="text-lg leading-relaxed text-white md:text-xl">{t("about_p1")}</p>
         <p class="text-base leading-relaxed text-muted-foreground">{t("about_p2")}</p>
-        <p class="border-l-2 border-[#c2185b]/60 pl-4 text-base leading-relaxed text-muted-foreground">{t("about_p3")}</p>
+        <p class="about-note pl-4 text-base leading-relaxed text-muted-foreground">{t("about_p3")}</p>
       </div>
     </div>
   </div>

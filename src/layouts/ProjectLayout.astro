@@ -12,6 +12,7 @@ interface Props {
   project: Project;
   /** Imagen de portada (por defecto la primera del proyecto) */
   cover?: string;
+  coverCaption?: string;
   /** Capturas de la galería (por defecto el resto de imágenes) */
   gallery?: string[];
   title?: string;
@@ -106,7 +107,7 @@ const projectJsonLd = {
   <script is:inline type="application/ld+json" set:html={JSON.stringify(projectJsonLd)} />
 
   <!-- Hero -->
-  <section class="container-page pt-28 md:pt-36">
+  <section class="case-heading container-page pt-28 md:pt-36">
     <div class="container-content">
       <div class="flex items-center justify-between gap-4 text-sm text-white/60">
         <a href={`${homeHref}#proyectos`} class="inline-flex items-center gap-2 hover:text-white transition-colors">
@@ -170,6 +171,7 @@ const projectJsonLd = {
         <img src={cover} alt="" aria-hidden="true" class="project-stage__bg" />
         <img src={cover} alt={`${project.name} — ${subtitle}`} class="project-stage__img" loading="eager" decoding="async" />
       </button>
+      {Astro.props.coverCaption && <p class="mt-3 text-sm text-muted-foreground">{Astro.props.coverCaption}</p>}
     </div>
   </section>
 

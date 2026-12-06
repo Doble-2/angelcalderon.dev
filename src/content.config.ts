@@ -24,6 +24,7 @@ const certifieds = defineCollection({
     url: z.string().url().optional(), // web del evento, si no hay PDF
     note: z.string().optional(),
     note_en: z.string().optional(),
+    project: z.string().optional(),
   }),
 });
 

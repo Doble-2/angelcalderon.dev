@@ -16,51 +16,48 @@ const more = ordered.slice(RAIL);
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
-<section id="proyectos" aria-label={t("nav_projects")} class="relative">
+<section id="proyectos" aria-label={t("nav_projects")} class="projects-chapter">
   <!-- En escritorio el bloque se ancla y el scroll vertical desplaza las
        tarjetas en horizontal. En móvil / reduced-motion es un carrusel nativo. -->
   <div class="relative" data-project-scroller>
-    <div class="md:sticky md:top-0 md:flex md:h-[100svh] md:flex-col md:justify-center overflow-hidden pt-24 pb-10 md:pb-0 md:pt-16">
+    <div class="project-stage-scroll">
       <div class="container-page">
-        <div class="container-content flex items-end justify-between gap-6">
-          <h2 class="type-h2">{t("nav_projects")}</h2>
-          <p class="shrink-0 whitespace-nowrap font-display text-2xl md:text-5xl text-white/30 tabular-nums" aria-hidden="true">
+        <div class="container-content gallery-heading flex items-end justify-between gap-6">
+          <h2 class="type-h2 chapter-heading">{t("nav_projects")}</h2>
+          <p class="gallery-index shrink-0 whitespace-nowrap font-display text-2xl md:text-4xl tabular-nums" aria-hidden="true">
             <span data-project-current class="text-white">01</span> / {pad(rail.length)}
           </p>
         </div>
       </div>
 
-      <div class="project-viewport mt-8 md:mt-10 overflow-x-auto md:overflow-visible no-scrollbar snap-x snap-mandatory md:snap-none">
+      <div class="project-viewport mt-6 md:mt-8 no-scrollbar">
         <ul class="project-rail w-max px-6 sm:px-8 lg:px-[max(4rem,calc((100vw-72rem)/2))]" data-project-rail>
           {rail.map((p, idx) => (
-            <li class="project-slide snap-center">
-              <article class="card group overflow-hidden p-0">
-                <a href={`/projects/${encodeURIComponent(p.slug)}`} class="card-link absolute inset-0 z-10 rounded-[14px]" aria-label={`${p.name}: ${p.subtitle}`}></a>
-                <div class="project-media aspect-[4/5] sm:aspect-[16/10] rounded-none border-0 md:aspect-[16/9]">
+            <li class="project-slide">
+              <article class="card project-frame group">
+                <a href={`/projects/${encodeURIComponent(p.slug)}`} class="card-link absolute inset-0 z-10" aria-label={`${p.name}: ${p.subtitle}`}></a>
+                <div class="project-media project-frame__image">
                   <picture>
                     {p.thumbMobile && <source media="(max-width: 639px)" srcset={p.thumbMobile} />}
                     <img src={p.images[0]} alt="" loading={idx < 2 ? "eager" : "lazy"} decoding="async" />
                   </picture>
                 </div>
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
-                <div class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 md:p-8">
+                <div class="project-caption flex items-center justify-between gap-4">
                   <div class="min-w-0">
-                    <p class="text-sm text-white/70 text-pretty">{p.subtitle}</p>
-                    <h3 class="mt-1 font-display uppercase text-4xl md:text-7xl leading-[0.85] text-white">
-                      {p.name}
-                    </h3>
+                    <h3 class="project-caption__title font-display">{p.name}</h3>
+                    <p class="mt-2 text-sm text-muted-foreground text-pretty">{p.subtitle}</p>
                     {p.metrics?.length && (
-                      <dl class="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                      <dl class="project-metrics mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs sm:text-sm">
                         {p.metrics.slice(0, 2).map((m) => (
                           <div class="flex items-baseline gap-1.5">
                             <dt class="text-white/60">{m.label}</dt>
-                            <dd class="order-first font-semibold text-white tabular-nums">{m.value}</dd>
+                            <dd class="order-first font-semibold tabular-nums">{m.value}</dd>
                           </div>
                         ))}
                       </dl>
                     )}
                   </div>
-                  <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#800020] text-white transition-transform duration-300 group-hover:rotate-45" aria-hidden="true">
+                  <span class="project-caption__arrow grid h-10 w-10 shrink-0 place-items-center rounded-full transition-transform group-hover:-translate-y-0.5 group-focus-within:-translate-y-0.5 motion-reduce:transform-none" aria-hidden="true">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
                   </span>
                 </div>
@@ -70,9 +67,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
         </ul>
       </div>
 
-      <div class="container-page mt-8 hidden md:block" aria-hidden="true">
-        <div class="container-content h-px bg-white/10">
-          <div class="h-px w-full origin-left scale-x-0 bg-[#800020]" data-project-progress></div>
+      <div class="container-page mt-4" aria-hidden="true">
+        <div class="container-content gallery-progress">
+          <div data-project-progress></div>
         </div>
       </div>
     </div>
@@ -80,7 +77,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   <!-- El resto de proyectos: una fila cada uno -->
   {more.length > 0 && (
-    <div class="container-page pb-8 md:pt-4">
+    <div class="container-page project-index pb-10 md:pt-6">
       <div class="container-content">
         <h3 class="mb-6 text-lg font-semibold text-white">{t("projects_more")}</h3>
         <ul class="divide-y divide-white/10 border-y border-white/10">
@@ -90,7 +87,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                 <span class="font-display uppercase text-3xl md:text-4xl leading-none text-white">{p.name}</span>
                 <span class="text-sm text-muted-foreground md:text-base">{p.subtitle}</span>
                 <span class="hidden text-sm tabular-nums text-white/40 md:block">{p.dateStart}</span>
-                <svg class="h-5 w-5 shrink-0 text-white/40 transition-all duration-300 group-hover:rotate-45 group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                <svg class="h-5 w-5 shrink-0 text-white/40 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:text-white group-focus-visible:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
               </a>
             </li>
           ))}
@@ -106,14 +103,21 @@ const pad = (n: number) => String(n).padStart(2, "0");
   const progressBar = section?.querySelector<HTMLElement>("[data-project-progress]");
   const current = section?.querySelector<HTMLElement>("[data-project-current]");
   const slides = rail ? ([...rail.children] as HTMLElement[]) : [];
-  const desktop = window.matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
+  const desktop = window.matchMedia("(min-width: 1024px) and (min-height: 650px) and (prefers-reduced-motion: no-preference)");
 
-  if (section && rail && slides.length) {
+  const viewport = section?.querySelector<HTMLElement>(".project-viewport");
+
+  if (section && rail && viewport && slides.length) {
     let distance = 0; // px que recorre el carril en horizontal
     let raf = 0;
 
-    const setCurrent = (i: number) => {
-      if (current) current.textContent = String(i + 1).padStart(2, "0");
+    const setProgress = (fraction: number) => {
+      if (current) current.textContent = String(Math.round(fraction * (slides.length - 1)) + 1).padStart(2, "0");
+      if (progressBar) progressBar.style.transform = `scaleX(${(1 + fraction * (slides.length - 1)) / slides.length})`;
+    };
+    const updateNative = () => {
+      const fraction = viewport.scrollLeft / Math.max(1, viewport.scrollWidth - viewport.clientWidth);
+      setProgress(Math.min(1, Math.max(0, fraction)));
     };
 
     const update = () => {
@@ -122,17 +126,19 @@ const pad = (n: number) => String(n).padStart(2, "0");
       const top = section.getBoundingClientRect().top;
       const p = Math.min(1, Math.max(0, -top / Math.max(1, distance)));
       rail.style.transform = `translate3d(${-p * distance}px, 0, 0)`;
-      if (progressBar) progressBar.style.transform = `scaleX(${p})`;
-      setCurrent(Math.round(p * (slides.length - 1)));
+      setProgress(p);
     };
 
     const measure = () => {
+      section.classList.toggle("is-pinned", desktop.matches);
       if (!desktop.matches) {
         section.style.height = "";
         rail.style.transform = "";
+        updateNative();
         return;
       }
-      distance = Math.max(0, rail.scrollWidth - window.innerWidth);
+      viewport.scrollLeft = 0;
+      distance = Math.max(0, rail.scrollWidth - viewport.clientWidth);
       // Altura = una pantalla + lo que hay que recorrer en horizontal
       section.style.height = `${window.innerHeight + distance}px`;
       update();
@@ -156,53 +162,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
     });
 
     // Móvil: el contador sigue al carrusel nativo
-    const viewport = section.querySelector<HTMLElement>(".project-viewport");
-    viewport?.addEventListener("scroll", () => {
-      if (desktop.matches) return;
-      const max = viewport.scrollWidth - viewport.clientWidth;
-      setCurrent(Math.round((viewport.scrollLeft / Math.max(1, max)) * (slides.length - 1)));
+    viewport.addEventListener("scroll", () => {
+      if (!desktop.matches) updateNative();
     }, { passive: true });
   }
-</script>
-
-<script>
-  // 3D tilt effect on project cards
-  (() => {
-    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const noMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!canHover.matches || noMotion.matches) return;
-
-    const cards = document.querySelectorAll<HTMLElement>(".project-slide .card");
-    const MAX_DEG = 4;
-
-    cards.forEach((card) => {
-      let rafId = 0;
-      let targetX = 0;
-      let targetY = 0;
-
-      const applyTilt = () => {
-        card.style.transform =
-          `perspective(800px) rotateX(${targetX}deg) rotateY(${targetY}deg)`;
-        rafId = 0;
-      };
-
-      card.addEventListener("mousemove", (e: MouseEvent) => {
-        const rect = card.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        // Normalise to [-1, 1]
-        const px = (e.clientX - cx) / (rect.width / 2);
-        const py = (e.clientY - cy) / (rect.height / 2);
-        // rotateX: positive when cursor is above center (inverted Y)
-        targetX = -py * MAX_DEG;
-        targetY = px * MAX_DEG;
-        if (!rafId) rafId = requestAnimationFrame(applyTilt);
-      }, { passive: true });
-
-      card.addEventListener("mouseleave", () => {
-        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-        card.style.transform = "";
-      });
-    });
-  })();
 </script>

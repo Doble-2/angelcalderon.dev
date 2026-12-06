@@ -358,7 +358,7 @@
   }
 
   .type-h2 {
-    @apply font-display font-normal uppercase text-5xl md:text-8xl leading-[0.92] md:leading-[0.88];
+    @apply font-display font-normal uppercase text-4xl min-[380px]:text-5xl md:text-8xl leading-[0.92] md:leading-[0.88];
   }
 
   .type-h3 {
@@ -948,6 +948,12 @@
     }
   }
 
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .hero-name {
+      bottom: 51%;
+    }
+  }
+
   /* Galería de proyectos con scroll horizontal anclado */
   .project-rail {
     display: flex;
@@ -960,9 +966,14 @@
   }
 
   @media (min-width: 768px) {
-    /* La tarjeta crece hasta llenar la altura disponible bajo el título */
     .project-slide {
-      width: min(72vw, calc((100svh - 18rem) * 16 / 9));
+      width: min(74vw, 65rem);
+    }
+  }
+
+  @media (min-width: 1024px) and (min-height: 650px) {
+    .project-slide {
+      width: clamp(26rem, calc((100svh - 22rem) * 16 / 9), min(74vw, 65rem));
     }
   }
 
@@ -1187,9 +1198,4 @@
     }
   }
 
-  /* 3D Tilt on project cards */
-  .project-slide .card {
-    transform-style: preserve-3d;
-    transition: transform 400ms cubic-bezier(0.03, 0.98, 0.52, 0.99);
-  }
 }

@@ -1,0 +1,122 @@
+---
+import ProjectLayout from "../../layouts/ProjectLayout.astro";
+import ProjectNarrative from "../../components/ProjectNarrative.astro";
+import ProjectEvent from "../../components/ProjectEvent.astro";
+import { projects } from "../../data/projects";
+import { resolveLangFromRequest } from "../../lib/lang";
+
+const project = projects.find((item) => item.slug === "ramas");
+if (!project) return Astro.redirect("/404");
+
+const isSpanish = resolveLangFromRequest(Astro.request) === "es";
+const repo = "https://github.com/nefux/ramas";
+const copy = isSpanish ? {
+  problemTitle: "Decidir antes de mover la plata",
+  problem: "Si cobras en pesos y quieres ahorrar en dólares, elegir un porcentaje es solo el primer paso. También importa cuánto te queda para gastar, a qué cotización comprarías y qué pasa si el mes cambia. Ramas reúne esas decisiones en una regla y muestra sus consecuencias antes de activarla.",
+  contrasts: [
+    { topic: "Definir", before: "«Quiero ahorrar más» sin una cantidad concreta.", after: "Porcentaje, moneda, límite por movimiento y colchón en pesos." },
+    { topic: "Comparar", before: "Una recomendación sin saber cómo se habría comportado.", after: "Seis meses de simulación con la misma base para las ramas." },
+    { topic: "Autorizar", before: "Una intención que todavía requiere una decisión al cobrar.", after: "Una propuesta con monto, motivo y vencimiento para revisar." },
+  ],
+  flowTitle: "Una regla, tres momentos",
+  scenes: [
+    { title: "Ajusta los límites", description: "La cuenta de ejemplo guarda el 30 % de cada cobro en dólares, con un máximo de US$500 por movimiento y un colchón de $200.000 en pesos. Cada límite queda visible antes de calcular el plan.", caption: "Editor de la regla con el porcentaje, el máximo y el colchón ajustables." },
+    { title: "Ponla a prueba", description: "La gráfica compara la regla con el escenario de dejar el excedente en pesos. En la demo, el plan supera la línea base en US$75 al cierre y queda por encima en cuatro de seis meses. La curva también muestra el mes en que quedó US$80 por debajo.", caption: "Simulación histórica de seis meses con la cuenta de ejemplo." },
+    { title: "Revisa la propuesta", description: "Al simular un cobro de US$1.200, la cuenta de ejemplo propone comprar US$360. La pantalla explica el cálculo y qué pasa si se rechaza o vence. El flujo conectado a Belo requiere una aprobación para mover la plata.", caption: "Bandeja de aprobación con una propuesta simulada." },
+  ],
+  architectureTitle: "Interpretar, simular, proponer",
+  architecture: "La intención, la proyección y la ejecución tienen contratos distintos. Flutter muestra reglas y propuestas como datos editables y FastAPI separa los cálculos del simulador de las operaciones conectadas.",
+  pipeline: ["Objetivo en texto", "Regla editable", "Simulación histórica", "Propuesta revisable"],
+  decisions: [
+    { title: "Un escenario base común", description: "El simulador reproduce seis meses de cobros y gastos y valora los saldos al cierre de cada mes. Usa el mismo punto de partida para estimar el efecto de la regla.", source: repo + "/blob/main/app/lib/data/simulation.dart" },
+    { title: "Modo de ejemplo en el dispositivo", description: "La implementación en Dart deja editar y simular un plan sin cuenta. El backend tiene su propia versión en Python para el flujo conectado.", source: repo + "/blob/main/api/_ramas/simulator.py" },
+    { title: "La cotización y la aprobación", description: "Cada propuesta presenta su importe y el tiempo para decidir. La API distingue aprobar, rechazar y consultar el historial.", source: repo + "/blob/main/docs/api.md" },
+    { title: "Belo y el asistente", description: "El usuario autoriza la conexión con Belo por OAuth. El asistente consulta herramientas mediante MCP y puede responder en modo de ejemplo si la conexión no está disponible.", source: repo + "/blob/main/docs/belo-guide.md" },
+  ],
+  contributionTitle: "Mi aporte",
+  contribution: "Trabajé en la integración de Belo, el asistente que arma planes y los respaldos del chat en la demo. Entre los cambios quedó un camino de respuesta local para que una demora del servicio no bloquee el recorrido.",
+  work: [
+    { label: "Asistente de planes y simulador", url: repo + "/pull/6" },
+    { label: "Respuesta de respaldo en la demo", url: repo + "/pull/9" },
+  ],
+} : {
+  problemTitle: "Decide before moving money",
+  problem: "If you earn in pesos and want to save in dollars, picking a percentage is only the first decision. You also need to know what stays available for spending, which rate you would get, and what happens when a month goes differently. Ramas turns those decisions into a rule you can test before enabling it.",
+  contrasts: [
+    { topic: "Define", before: "“I want to save more” without a concrete amount.", after: "A percentage, currency, per-move limit, and peso buffer." },
+    { topic: "Compare", before: "A recommendation without a record of how it would have performed.", after: "Six months of simulation with a common baseline for every branch." },
+    { topic: "Authorize", before: "An intention that still requires a decision on payday.", after: "A proposal with the amount, reason, and expiration to review." },
+  ],
+  flowTitle: "One rule, three moments",
+  scenes: [
+    { title: "Set the limits", description: "The sample account saves 30% of each paycheck in dollars, with a US$500 limit per move and a 200,000-peso buffer. Each limit is visible before the plan is calculated.", caption: "Rule editor with adjustable allocation, cap, and cash buffer." },
+    { title: "Test the rule", description: "The chart compares the rule with leaving the surplus in pesos. In the demo, the rule finishes US$75 above baseline after outperforming it in four of six months. The curve also shows a month in which the rule trailed by US$80.", caption: "Six-month historical simulation using the sample account." },
+    { title: "Review the proposal", description: "A simulated US$1,200 paycheck produces a proposal to buy US$360. The screen explains the calculation and what happens if you decline or let it expire. The connected Belo flow requires approval before moving funds.", caption: "Approval inbox showing a simulated proposal." },
+  ],
+  architectureTitle: "Interpret, simulate, propose",
+  architecture: "Intent, projection, and execution use different contracts. Flutter displays rules and proposals as editable data, and FastAPI separates simulation calculations from connected operations.",
+  pipeline: ["Goal in plain text", "Editable rule", "Historical simulation", "Proposal to review"],
+  decisions: [
+    { title: "A common baseline", description: "The simulator replays six months of income and spending and values the balances at each monthly close. Every rule starts from the same baseline.", source: repo + "/blob/main/app/lib/data/simulation.dart" },
+    { title: "An on-device sample account", description: "The Dart implementation supports editing and simulating without an account. The backend has a Python version for the connected flow.", source: repo + "/blob/main/api/_ramas/simulator.py" },
+    { title: "A quote and a decision", description: "Each proposal shows its amount and the time available to decide. The API separates approval, rejection, and the transaction history.", source: repo + "/blob/main/docs/api.md" },
+    { title: "Belo and the assistant", description: "The user authorizes Belo through OAuth. The assistant calls tools through MCP and can answer in sample mode when the connection is unavailable.", source: repo + "/blob/main/docs/belo-guide.md" },
+  ],
+  contributionTitle: "My contribution",
+  contribution: "I worked on the Belo integration, the planning assistant, and the chat demo fallbacks. Those changes included a local response path so a service delay would not block the walkthrough.",
+  work: [
+    { label: "Planning assistant and simulator", url: repo + "/pull/6" },
+    { label: "Demo chat fallback", url: repo + "/pull/9" },
+  ],
+};
+
+const images = ["rule", "simulation", "review"].map((image) => ({
+  src: `/projects/ramas/${image}.webp`, width: 1100, height: 820,
+}));
+
+const team = [
+  { name: "Ángel Calderón", github: "Doble-2" },
+  { name: "Jesús Escobar", github: "TheYisusMano" },
+  { name: "Willian Hernández", github: "williancristoferhernandezb-png" },
+  { name: "Nelson Uzcategui", github: "nefux" },
+  { name: "David Pérez", github: "davidapd19" },
+];
+---
+
+<ProjectLayout project={project} coverCaption={isSpanish ? "Simulación con la cuenta de ejemplo de Ramas." : "Simulation using the Ramas sample account."}>
+  <ProjectNarrative name="Ramas" lang={isSpanish ? "es" : "en"} accent="#c5a7ff" {copy} {images} />
+  <ProjectEvent
+    certificate="30x-ramas"
+    slug="ramas"
+    lang={isSpanish ? "es" : "en"}
+    accent="#c5a7ff"
+    title={isSpanish ? "Hackathon 30X" : "30X Hackathon"}
+    milestone={isSpanish ? "Un fin de semana con Belo" : "A weekend with Belo"}
+    timeline={isSpanish ? [
+      { date: "27 nov 2026", text: "Comienza la segunda edición del Hackathon 30X." },
+      { date: "28 nov", text: "El repositorio registra el asistente de planes y el simulador con cotizaciones." },
+      { date: "29 nov", text: "Cierre del evento y fecha final del certificado de participación." },
+    ] : [
+      { date: "Nov 27, 2026", text: "The second edition of the 30X Hackathon begins." },
+      { date: "Nov 28", text: "The planning assistant and exchange-rate simulator land in the repository." },
+      { date: "Nov 29", text: "The event closes, the final date on the participation certificate." },
+    ]}
+    context={isSpanish
+      ? "Construimos Ramas para Belo durante la segunda edición del Hackathon 30X, del 27 al 29 de noviembre de 2026. El reto de producto fue convertir una intención de ahorro en una regla que se pudiera entender, probar y revisar antes de ejecutarla."
+      : "We built Ramas for Belo during the second 30X Hackathon, November 27–29, 2026. The product challenge was turning a savings intention into a rule people could understand, test, and review before carrying it out."}
+    team={team}
+    video={{
+      poster: "/projects/ramas/simulation.webp",
+      width: 1120,
+      height: 800,
+      description: isSpanish ? "Recorrido grabado en la demo de Ramas con la cuenta de ejemplo." : "Walkthrough recorded in the Ramas demo with its sample account.",
+      transcript: isSpanish
+        ? "Se muestra la regla para guardar en dólares el 30 % de lo cobrado, con un límite por movimiento y un colchón en pesos. Después se abre el resultado de seis meses: la gráfica compara el plan con el escenario base. El ejemplo termina US$75 por encima de la línea base."
+        : "The example rule saves 30% of income in dollars, with a per-transaction cap and a peso buffer. The six-month chart compares that rule with the baseline. In this example, it ends US$75 above the baseline.",
+    }}
+    links={[
+      { label: "30X", url: "https://www.30x.org/" },
+      { label: isSpanish ? "Documentación de la API" : "API documentation", url: "https://github.com/nefux/ramas/blob/main/docs/api.md" },
+    ]}
+  />
+</ProjectLayout>

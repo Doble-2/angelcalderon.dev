@@ -26,12 +26,15 @@ const certs = (await getCollection("certifieds"))
       pdf: data.asset && data.pdf ? `/certifieds/${data.asset}.pdf` : null,
     };
   })
-  .sort((a, b) => b.time - a.time);
+  .sort((a, b) => (b.order ?? 0) - (a.order ?? 0) || b.time - a.time);
 
 // Destacado: el mejor puesto que tenga diploma para mostrar
 const award = certs.filter((c) => c.place && c.image).sort((a, b) => a.place! - b.place!)[0];
 const rest = certs.filter((c) => c !== award);
 const years = [...new Set(rest.map((c) => c.year))].sort((a, b) => b - a);
+const topYears = years.slice(0, 1);
+const archiveYears = years.slice(1);
+const archiveCount = rest.filter((c) => archiveYears.includes(c.year)).length;
 
 const hackathons = certs.filter((c) => c.kind !== "course").length;
 const hours = certs.reduce((sum, c) => sum + (c.hours ?? 0), 0);
@@ -41,7 +44,7 @@ const kindLabel = (k: string) => t(`cert_kind_${k}`);
 
 <div class="container-content overflow-x-clip">
   <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-    <h2 class="type-h2">{t("certificates")}</h2>
+    <h2 class="type-h2 chapter-heading">{t("certificates")}</h2>
     <dl class="flex gap-10">
       <div class="flex flex-col">
         <dt class="text-sm text-muted-foreground">{t("cert_stat_hackathons")}</dt>
@@ -64,11 +67,11 @@ const kindLabel = (k: string) => t(`cert_kind_${k}`);
           data-cert-preview
           data-cert-img={award.image}
           data-cert-pdf={award.pdf || award.url}
-          data-cert-link={award.pdf ? t("cert_open_pdf") : t("cert_open_event")}
+          data-cert-link={award.pdf ? t("cert_open_pdf") : award.project ? t("cert_open_certificate") : t("cert_open_event")}
           aria-label={`${t("cert_view")}: ${award.title}`}
         >
           <img src={award.image} alt={award.title} class="w-full h-auto rounded-md" loading="lazy" decoding="async" />
-          <span class="absolute -right-1 -top-5 md:-right-6 md:-top-7 grid h-20 w-20 md:h-28 md:w-28 rotate-12 place-items-center rounded-full bg-[#800020] font-display text-4xl md:text-6xl text-white shadow-2xl shadow-black/60 ring-4 ring-background transition-transform duration-500 group-hover:rotate-0" aria-hidden="true">
+          <span class="award-stamp absolute -right-1 -top-5 md:-right-6 md:-top-7 grid h-20 w-20 md:h-28 md:w-28 rotate-12 place-items-center rounded-full bg-[#800020] font-display text-4xl md:text-6xl text-white shadow-2xl shadow-black/60 ring-4 ring-background transition-transform duration-500 group-hover:rotate-0 group-focus-visible:rotate-0" aria-hidden="true">
             #{award.place}
           </span>
         </button>
@@ -80,54 +83,83 @@ const kindLabel = (k: string) => t(`cert_kind_${k}`);
       </figure>
     )}
 
-    <!-- El resto, por año -->
-    <div class="min-w-0 lg:col-span-5 space-y-10">
-      {years.map((year) => (
-        <section aria-label={String(year)}>
-          <h3 class="font-display text-4xl leading-none text-white/20">{year}</h3>
-          <ul class="mt-4 divide-y divide-white/[0.07] border-y border-white/[0.07]">
-            {rest.filter((c) => c.year === year).map((c) => (
-              <li>
-                {/* Con PDF abre el visor; sin PDF enlaza a la web del evento */}
-                {(() => {
-                  const inner = (
-                    <>
-                      <span class="relative h-14 w-20 shrink-0 overflow-hidden rounded-md bg-white/5 ring-1 ring-white/10">
-                        {c.image ? (
-                          <img src={c.image} alt="" class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-110" loading="lazy" decoding="async" />
+    <!-- Los más destacados primero; el archivo histórico se expande bajo demanda -->
+    <div class="award-archive min-w-0 lg:col-span-5 space-y-10">
+      {[
+        { list: topYears, isArchive: false },
+        { list: archiveYears, isArchive: true },
+      ].map(({ list, isArchive }) =>
+        list.length > 0 && (
+          <div id={isArchive ? "cert-archive-more" : undefined} class={isArchive ? "space-y-10" : "space-y-10"} hidden={isArchive}>
+            {list.map((year) => (
+              <section aria-label={String(year)}>
+                <h3 class="archive-year font-display text-4xl leading-none">{year}</h3>
+                <ul class="mt-4 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                  {rest.filter((c) => c.year === year).map((c) => (
+                    <li>
+                      {/* Con PDF abre el visor; sin PDF enlaza a la web del evento */}
+                      {(() => {
+                        const inner = (
+                          <>
+                            <span class="relative h-14 w-20 shrink-0 overflow-hidden rounded-md bg-white/5 ring-1 ring-white/10">
+                              {c.image ? (
+                                <img src={c.image} alt="" class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-110" loading="lazy" decoding="async" />
+                              ) : (
+                                <span class="grid h-full w-full place-items-center bg-gradient-to-br from-[#800020] to-[#c2185b] font-display text-3xl text-white" aria-hidden="true">#{c.place}</span>
+                              )}
+                            </span>
+                            <span class="min-w-0 flex-1">
+                              <span class="block line-clamp-2 font-medium leading-snug text-white group-hover:text-[#f48fb1] transition-colors">{c.title}</span>
+                              <span class="block line-clamp-2 text-sm text-muted-foreground">
+                                {kindLabel(c.kind)} · {c.platform}{c.issuer_detail ? ` + ${c.issuer_detail}` : ""}
+                              </span>
+                              {c.note && <span class="mt-1 block text-sm leading-snug text-[#f48fb1]">{c.note}</span>}
+                            </span>
+                            {c.hours ? (
+                              <span class="shrink-0 font-display text-2xl text-white/50 tabular-nums">{c.hours}h</span>
+                            ) : c.url && !c.image ? (
+                              <span class="shrink-0 text-xl text-white/40" aria-hidden="true">↗</span>
+                            ) : null}
+                          </>
+                        );
+                        return c.image ? (
+                          <button type="button" class="group flex w-full items-center gap-4 py-3 text-left" data-cert-preview data-cert-img={c.image} data-cert-pdf={c.pdf || c.url} data-cert-link={c.pdf ? t("cert_open_pdf") : c.project ? t("cert_open_certificate") : t("cert_open_event")} aria-label={`${t("cert_view")}: ${c.title}`}>
+                            {inner}
+                          </button>
                         ) : (
-                          <span class="grid h-full w-full place-items-center bg-gradient-to-br from-[#800020] to-[#c2185b] font-display text-3xl text-white" aria-hidden="true">#{c.place}</span>
-                        )}
-                      </span>
-                      <span class="min-w-0 flex-1">
-                        <span class="block line-clamp-2 font-medium leading-snug text-white group-hover:text-[#f48fb1] transition-colors">{c.title}</span>
-                        <span class="block line-clamp-2 text-sm text-muted-foreground">
-                          {kindLabel(c.kind)} · {c.platform}{c.issuer_detail ? ` + ${c.issuer_detail}` : ""}
-                        </span>
-                        {c.note && <span class="mt-1 block text-sm leading-snug text-[#f48fb1]">{c.note}</span>}
-                      </span>
-                      {c.hours ? (
-                        <span class="shrink-0 font-display text-2xl text-white/50 tabular-nums">{c.hours}h</span>
-                      ) : c.url && !c.image ? (
-                        <span class="shrink-0 text-xl text-white/40" aria-hidden="true">↗</span>
-                      ) : null}
-                    </>
-                  );
-                  return c.image ? (
-                    <button type="button" class="group flex w-full items-center gap-4 py-3 text-left" data-cert-preview data-cert-img={c.image} data-cert-pdf={c.pdf || c.url} data-cert-link={c.pdf ? t("cert_open_pdf") : t("cert_open_event")} aria-label={`${t("cert_view")}: ${c.title}`}>
-                      {inner}
-                    </button>
-                  ) : (
-                    <a href={c.url} target="_blank" rel="noopener noreferrer" class="group flex w-full items-center gap-4 py-3 text-left">
-                      {inner}
-                    </a>
-                  );
-                })()}
-              </li>
+                          <a href={c.url} target="_blank" rel="noopener noreferrer" class="group flex w-full items-center gap-4 py-3 text-left">
+                            {inner}
+                          </a>
+                        );
+                      })()}
+                      {c.project && (
+                        <a class="inline-block pb-3 text-sm text-[#f3bb86] underline underline-offset-4" href={`/projects/${c.project}`}>
+                          {t("cert_view_project")} ↗
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
-        </section>
-      ))}
+          </div>
+        )
+      )}
+
+      {archiveCount > 0 && (
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm w-full justify-between"
+          data-cert-toggle
+          data-label-more={`${t("cert_show_more")} (${archiveCount})`}
+          data-label-less={t("cert_show_less")}
+          aria-expanded="false"
+          aria-controls="cert-archive-more"
+        >
+          <span data-cert-toggle-text>{`${t("cert_show_more")} (${archiveCount})`}</span>
+          <span aria-hidden="true" class="transition-transform duration-200" data-cert-toggle-icon>↓</span>
+        </button>
+      )}
     </div>
   </div>
 </div>
@@ -167,5 +199,20 @@ const kindLabel = (k: string) => t(`cert_kind_${k}`);
     dialog.addEventListener("click", (e) => {
       if (e.target === dialog || e.target.closest("[data-cert-close]")) dialog.close();
     });
+
+    const toggle = document.querySelector("[data-cert-toggle]");
+    const archiveMore = document.getElementById("cert-archive-more");
+    if (toggle && archiveMore) {
+      const textEl = toggle.querySelector("[data-cert-toggle-text]");
+      const iconEl = toggle.querySelector("[data-cert-toggle-icon]");
+      toggle.addEventListener("click", () => {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        const next = !expanded;
+        toggle.setAttribute("aria-expanded", String(next));
+        archiveMore.hidden = !next;
+        if (textEl) textEl.textContent = toggle.getAttribute(next ? "data-label-less" : "data-label-more") || "";
+        if (iconEl) iconEl.style.transform = next ? "rotate(180deg)" : "";
+      });
+    }
   });
 </script>

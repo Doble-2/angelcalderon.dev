@@ -1,0 +1,169 @@
+---
+interface Copy {
+  problemTitle: string;
+  problem: string;
+  contrasts: { topic: string; before: string; after: string }[];
+  flowTitle: string;
+  scenes: { title: string; description: string; caption: string }[];
+  architectureTitle: string;
+  architecture: string;
+  pipeline: string[];
+  decisions: { title: string; description: string; source?: string }[];
+  contributionTitle: string;
+  contribution: string;
+  work: { label: string; url: string }[];
+}
+
+interface Props {
+  name: string;
+  lang: "es" | "en";
+  accent: string;
+  copy: Copy;
+  images: { src: string; width: number; height: number }[];
+}
+
+const { name, lang, accent, copy, images } = Astro.props;
+const es = lang === "es";
+---
+
+<div class="case-narrative" style={{ "--study-accent": accent }}>
+  <section class="container-page pb-24 md:pb-32">
+    <div class="container-content">
+      <h2 class="type-h2">{copy.problemTitle}</h2>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground md:text-xl">{copy.problem}</p>
+      <div class="case-contrast mt-10 overflow-hidden rounded-xl">
+        <table class="w-full table-fixed text-left text-sm leading-relaxed sm:text-base">
+          <thead>
+            <tr>
+              <th scope="col" class="w-[28%]">{es ? "Decisión" : "Decision"}</th>
+              <th scope="col">{es ? "Punto de partida" : "Starting point"}</th>
+              <th scope="col">{name}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {copy.contrasts.map(({ topic, before, after }) => (
+              <tr>
+                <th scope="row">{topic}</th>
+                <td class="text-muted-foreground">{before}</td>
+                <td>{after}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-24 md:pb-32">
+    <div class="container-content">
+      <h2 class="type-h2">{copy.flowTitle}</h2>
+      <ol class="mt-12 space-y-12 md:space-y-20">
+        {copy.scenes.map((scene, i) => (
+          <li class="case-scene grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
+            <div class:list={["lg:col-span-4", i % 2 !== 0 && "lg:order-2"]}>
+              <span class="case-step font-mono text-sm tabular-nums" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3 class="mt-3 font-display text-4xl leading-tight md:text-5xl">{scene.title}</h3>
+              <p class="mt-4 leading-relaxed text-muted-foreground">{scene.description}</p>
+            </div>
+            <figure class="min-w-0 lg:col-span-8">
+              <button type="button" class="case-capture card block w-full overflow-hidden" data-zoom={images[i].src} aria-label={scene.caption}>
+                <img src={images[i].src} alt={scene.caption} width={images[i].width} height={images[i].height} class="h-auto w-full" loading="lazy" decoding="async" />
+              </button>
+              <figcaption class="mt-3 text-sm text-muted-foreground">{scene.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="container-page pb-24 md:pb-32">
+    <div class="container-content">
+      <h2 class="type-h2">{copy.architectureTitle}</h2>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">{copy.architecture}</p>
+      <ol class="case-pipeline mt-8 grid overflow-hidden rounded-xl sm:grid-cols-2 lg:grid-cols-4" aria-label={es ? "Flujo técnico" : "Technical flow"}>
+        {copy.pipeline.map((step, i) => (
+          <li class="flex min-w-0 items-center justify-between gap-3 p-4 font-mono text-sm">
+            {step}{i < copy.pipeline.length - 1 && <span aria-hidden="true">→</span>}
+          </li>
+        ))}
+      </ol>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {copy.decisions.map((decision) => (
+          <li class="case-decision p-5 md:p-7">
+            <h3 class="font-display text-2xl">{decision.title}</h3>
+            <p class="mt-3 leading-relaxed text-muted-foreground">{decision.description}</p>
+            {decision.source && (
+              <a class="case-source mt-4 inline-block text-sm underline underline-offset-4" href={decision.source} target="_blank" rel="noopener noreferrer">
+                {es ? "Ver implementación" : "View implementation"} ↗
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div class="case-contribution mt-12 grid gap-4 pl-5 md:grid-cols-[0.7fr_1.3fr] md:gap-8">
+        <h3 class="font-display text-3xl md:text-4xl">{copy.contributionTitle}</h3>
+        <div>
+          <p class="leading-relaxed text-muted-foreground">{copy.contribution}</p>
+          <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            {copy.work.map(({ label, url }) => <li><a class="case-source text-sm underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .case-contrast,
+  .case-decision,
+  .case-pipeline {
+    border: 1px solid rgb(255 255 255 / 0.13);
+    background: rgb(255 255 255 / 0.025);
+  }
+
+  .case-contrast :is(th, td) {
+    padding: clamp(0.55rem, 2vw, 1.3rem);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .case-contrast tr + tr,
+  .case-contrast tbody {
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .case-contrast :is(th, td):last-child {
+    background: color-mix(in srgb, var(--study-accent) 7%, transparent);
+  }
+
+  .case-contrast thead th:last-child,
+  .case-source,
+  .case-step,
+  .case-pipeline span {
+    color: var(--study-accent);
+  }
+
+  .case-capture:focus-visible {
+    outline: 2px solid var(--study-accent);
+    outline-offset: 4px;
+  }
+
+  .case-step {
+    display: inline-block;
+    padding-block-end: 0.35rem;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .case-pipeline li + li {
+    border-inline-start: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .case-decision {
+    border-radius: 0.6rem;
+  }
+
+  .case-contribution {
+    border-inline-start: 2px solid var(--study-accent);
+  }
+</style>
