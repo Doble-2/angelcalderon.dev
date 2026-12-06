@@ -26,6 +26,50 @@ export const featured = () => projects.filter((p) => !p.hidden).sort((a, b) => b
 
 export const projects: Project[] = [
   {
+    name: "Ramas",
+    slug: "ramas",
+    order: 101,
+    subtitle: "Test a savings plan before moving your money",
+    description: "Describe a savings goal, compare how different rules would have behaved against six months of exchange-rate data, and review proposed moves in a separate approval flow. The demo runs with a sample account.",
+    es: {
+      subtitle: "Prueba un plan de ahorro antes de mover tu plata",
+      description: "Describe una meta de ahorro y compara cómo se habrían comportado distintas reglas con seis meses de cotizaciones. Después puedes revisar las propuestas de movimiento en un flujo de aprobación separado. La demo usa una cuenta de ejemplo.",
+      role: "Desarrollador full stack · equipo",
+      metrics: [{ label: "Historial simulado", value: "6 meses" }, { label: "Hackathon 30X", value: "2.ª edición" }],
+    },
+    images: ["/projects/ramas/cover.webp", "/projects/ramas/welcome.webp"],
+    tech: {
+      primary: ["Flutter", "FastAPI", "Supabase"],
+      tools: ["Riverpod", "Belo", "Model Context Protocol"],
+    },
+    metrics: [{ label: "Simulation window", value: "6 months" }, { label: "30X Hackathon", value: "2nd edition" }],
+    links: { demo: "https://ramas-drab.vercel.app/", repo: "https://github.com/nefux/ramas" },
+    role: "Full-stack developer · team project",
+    dateStart: "2026",
+  },
+  {
+    name: "Pernil",
+    slug: "pernil",
+    order: 102,
+    subtitle: "Shared pots for group expenses on Solana Devnet",
+    description: "Create a shared pot, send an invite link, and track who has contributed before paying a group expense. Pernil pairs a Flutter app with a Rust vault program on Solana Devnet and offers a local demo with simulated funds.",
+    es: {
+      subtitle: "Botes compartidos para gastos en grupo sobre Solana Devnet",
+      description: "Crea un bote, comparte un enlace de invitación y consulta quién ha aportado antes de pagar un gasto del grupo. Pernil combina una app Flutter con un programa de custodia en Rust sobre Solana Devnet y ofrece una demo local con fondos simulados.",
+      role: "Desarrollador full stack · equipo",
+      metrics: [{ label: "Dev3pack · Venezuela", value: "5.º lugar" }, { label: "Evaluación inicial por IA", value: "5,6/10" }],
+    },
+    images: ["/projects/pernil/cover.webp", "/projects/pernil/dashboard.webp"],
+    tech: {
+      primary: ["Flutter", "Node.js", "Rust", "Solana"],
+      tools: ["Express", "PostgreSQL", "Render"],
+    },
+    metrics: [{ label: "Dev3pack · Venezuela", value: "5th place" }, { label: "Initial AI review", value: "5.6/10" }],
+    links: { demo: "https://diagramas-seven.vercel.app/", repo: "https://github.com/williancristoferhernandezb-png/Diagramas" },
+    role: "Full-stack developer · team project",
+    dateStart: "2026",
+  },
+  {
     name: "Andolimpio",
     slug: "andolimpio",
     es: {
@@ -43,7 +87,7 @@ export const projects: Project[] = [
         }
       ]
     },
-    order: 103,
+    order: 104,
     subtitle: "How many Venezuelans live on less than your household?",
     description:
       "Type what your household earns each month and see where it falls in Venezuela's income distribution, built on the ENCOVI 2025 survey (UCAB). The survey only publishes ten decile averages, so I fitted a curve that reproduces them exactly, with every figure cited to its source slide.",
@@ -132,7 +176,7 @@ export const projects: Project[] = [
         }
       ]
     },
-    order: 105,
+    order: 108,
     subtitle: "3D dental planning in the browser · 5th place, Platanus Hack 26",
     description:
       "Built in 36 hours at Platanus Hack 26 Caracas with a team of five, including a dentist. Dentists load intraoral scans (STL, OBJ, PLY) and CBCT scans (DICOM) and get a 3D planning draft in the browser, with no CAD license or dedicated GPU. Patients get an interactive report with their 3D model and an FDI odontogram. 5th of 22 teams and 3rd in technical execution.",
@@ -176,7 +220,7 @@ export const projects: Project[] = [
         }
       ]
     },
-    order: 100,
+    order: 106,
     subtitle: "IoT & AI Security Ecosystem",
     description:
       "A comprehensive residential management platform bridging physical security hardware with modern cloud architecture. Designed to automate visitor access and streamline complex financial reporting for large-scale condominiums.",
@@ -322,7 +366,7 @@ export const projects: Project[] = [
         }
       ]
     },
-    order: 104,
+    order: 103,
     subtitle: "NASA's picture of the day, redesigned around the photograph",
     description:
       "A Flutter app for web and Android to explore NASA's Astronomy Picture of the Day. Redesigned in 2026 around the photograph: a calendar where every day shows its picture, an endless archive spanning 30 years, favorites and full-screen views that follow your finger. It reads NASA's real archive, downloads 98% less image data than before and keeps every day it has seen, so it also works offline.",

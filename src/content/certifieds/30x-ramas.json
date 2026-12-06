@@ -1,0 +1,13 @@
+{
+  "name": "Participación · Hackathon 30X · Ramas",
+  "name_en": "Participation · 30X Hackathon · Ramas",
+  "platform": "30X",
+  "date": "29/11/2026",
+  "order": 12,
+  "kind": "hackathon",
+  "asset": "30x-ramas",
+  "pdf": true,
+  "project": "ramas",
+  "note": "Segunda edición, del 27 al 29 de noviembre de 2026. Construimos Ramas, un simulador de decisiones de ahorro para Belo.",
+  "note_en": "Second edition, November 27–29, 2026. We built Ramas, a savings decision simulator for Belo."
+}

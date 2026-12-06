@@ -1,0 +1,136 @@
+---
+import ProjectLayout from "../../layouts/ProjectLayout.astro";
+import ProjectNarrative from "../../components/ProjectNarrative.astro";
+import ProjectEvent from "../../components/ProjectEvent.astro";
+import { projects } from "../../data/projects";
+import { resolveLangFromRequest } from "../../lib/lang";
+
+const project = projects.find((item) => item.slug === "pernil");
+if (!project) return Astro.redirect("/404");
+
+const isSpanish = resolveLangFromRequest(Astro.request) === "es";
+const repo = "https://github.com/williancristoferhernandezb-png/Diagramas";
+const copy = isSpanish ? {
+  problemTitle: "Organizar un viaje cuesta más que dividir la cuenta",
+  problem: "El depósito del hotel llega antes de saber quién confirmó. Una persona adelanta el dinero y luego toca reconstruir aportes, cancelaciones y gastos entre mensajes. En Pernil, el plan tiene un bote, sus propias decisiones y un cierre que se puede revisar por persona.",
+  contrasts: [
+    { topic: "Aportes", before: "Transferencias a distintas personas y confirmaciones en el chat.", after: "Un bote con cuota, miembros y estado de cada aporte." },
+    { topic: "Gastos", before: "Una persona adelanta el pago y cobra al resto.", after: "El recibo se presenta al grupo y el gasto pasa por votación." },
+    { topic: "Cierre", before: "Recalcular a mano quién fue, quién canceló y cuánto queda.", after: "Confirmación de asistencia y desglose del reparto por integrante." },
+  ],
+  flowTitle: "El bote de Tulum, de principio a fin",
+  scenes: [
+    { title: "Acordar y aportar", description: "En el bote de ejemplo, cuatro de cinco personas aportaron US$100. El equipo puede votar dónde quedarse y ver la garantía de cancelación en la misma pantalla en la que revisa los aportes.", caption: "Bote de ejemplo con aportes, votaciones y garantía de cancelación." },
+    { title: "Reembolsar un gasto común", description: "Ana subió una seña de US$120 para el alojamiento. En la demo, el gasto tiene dos aprobaciones de las tres requeridas. La lista permite seguirlo desde la solicitud hasta el reembolso.", caption: "Gastos y reembolsos con el recibo y el estado de aprobación visibles." },
+    { title: "Cerrar después del viaje", description: "El check-in confirma la asistencia antes de liquidar. El desglose separa el aporte, las retenciones por cancelación, el rendimiento simulado y los gastos para explicar qué recibe cada persona.", caption: "Previsión de reparto y cierre del bote, con fondos de ejemplo." },
+  ],
+  architectureTitle: "Lo que decide el grupo y lo que guarda la bóveda",
+  architecture: "La app toma decisiones sobre el plan y sus gastos. Express y PostgreSQL guardan esa actividad. El programa de Rust mantiene el estado del bote y los movimientos de la bóveda en Solana Devnet.",
+  pipeline: ["App Flutter", "API Express", "Programa en Devnet", "Bóveda y miembros"],
+  decisions: [
+    { title: "Una cuenta por cada responsabilidad", description: "El programa deriva tres tipos de cuentas: Pot para el bote, Vault para los fondos y Member para cada integrante. El código del bote y la wallet del miembro permiten volver a encontrarlas.", source: repo + "/blob/main/programs/pernil-vault/src/lib.rs" },
+    { title: "Votar un gasto antes de pagarlo", description: "La aplicación registra el gasto y sus votos. Las instrucciones de pago, reembolso y liquidación del programa gestionan los movimientos de la bóveda.", source: repo + "/blob/main/backend/solana-vault/src/api.js" },
+    { title: "Verificar los aportes externos", description: "El backend consulta la transacción confirmada y comprueba que la referencia y el importe correspondan a la bóveda antes de aceptar un depósito externo.", source: repo + "/blob/main/backend/solana-vault/src/chain.js" },
+    { title: "Dos formas de entrar", description: "Se puede probar el flujo con fondos ficticios en el dispositivo. El entorno conectado admite cuentas custodiadas y wallets externas para las pruebas en Devnet.", source: repo + "/blob/main/README.md" },
+  ],
+  contributionTitle: "Mi aporte",
+  contribution: "Trabajé en la autenticación, los flujos conectados de botes y pagos y la localización al español e inglés. El cambio de idioma cubre las pantallas, los errores y los estados de carga.",
+  work: [
+    { label: "Autenticación y pagos en Devnet", url: repo + "/pull/4" },
+    { label: "Localización y estados de la app", url: repo + "/pull/6" },
+  ],
+} : {
+  problemTitle: "A group trip takes more than splitting a bill",
+  problem: "The hotel deposit comes due before everyone has confirmed. Someone pays upfront, then the group pieces together contributions, cancellations, and expenses from messages. Pernil gives each plan its own pot, decisions, and settlement breakdown.",
+  contrasts: [
+    { topic: "Contributions", before: "Transfers to different people and confirmations in the group chat.", after: "One pot with a contribution amount, members, and payment status." },
+    { topic: "Expenses", before: "Someone fronts the bill and collects from everyone else.", after: "The group reviews the receipt and votes on the expense." },
+    { topic: "Settlement", before: "Reworking attendance, cancellations, and the remainder by hand.", after: "Check-in and a payout breakdown for each member." },
+  ],
+  flowTitle: "The Tulum pot, from start to finish",
+  scenes: [
+    { title: "Agree and contribute", description: "Four out of five people have contributed US$100 in the sample pot. The group can vote on accommodation and review the cancellation guarantee on the same screen as the contributions.", caption: "Sample pot showing contributions, votes, and the cancellation guarantee." },
+    { title: "Reimburse a shared expense", description: "Ana submitted a US$120 accommodation deposit. The demo shows two of the three approvals needed. The list tracks the expense from request through reimbursement.", caption: "Expenses and reimbursements with the receipt and approval state visible." },
+    { title: "Settle after the trip", description: "Check-in confirms who attended before settlement. The breakdown separates contributions, cancellation amounts, simulated yield, and expenses to explain each person's payout.", caption: "Projected payouts and settlement in the sample pot." },
+  ],
+  architectureTitle: "Group decisions and vault custody",
+  architecture: "The app captures decisions about the plan and its expenses. Express and PostgreSQL store that activity. A Rust program maintains pot state and vault transfers on Solana Devnet.",
+  pipeline: ["Flutter app", "Express API", "Devnet program", "Vault and members"],
+  decisions: [
+    { title: "Accounts with separate responsibilities", description: "The program derives three account types: Pot for the group pot, Vault for the funds, and Member for each participant. The pot code and member wallet identify them later.", source: repo + "/blob/main/programs/pernil-vault/src/lib.rs" },
+    { title: "Vote on an expense before paying", description: "The app records the expense and its votes. The program handles vault movements using payment, refund, and settlement instructions.", source: repo + "/blob/main/backend/solana-vault/src/api.js" },
+    { title: "Verify external contributions", description: "The backend fetches the confirmed transaction and checks that its reference and amount match the vault before accepting an external deposit.", source: repo + "/blob/main/backend/solana-vault/src/chain.js" },
+    { title: "Two ways to start", description: "You can try the workflow with simulated funds on-device. The connected environment supports custodial accounts and external wallets for Devnet testing.", source: repo + "/blob/main/README.md" },
+  ],
+  contributionTitle: "My contribution",
+  contribution: "I worked on authentication, connected pot and payment flows, and localization into Spanish and English. The language switch covers screens, errors, and loading states.",
+  work: [
+    { label: "Authentication and Devnet payments", url: repo + "/pull/4" },
+    { label: "Localization and app states", url: repo + "/pull/6" },
+  ],
+};
+
+const images = ["pot", "expenses", "settlement"].map((image) => ({
+  src: `/projects/pernil/${image}.webp`, width: 1100, height: 800,
+}));
+
+const team = [
+  { name: "Ángel Calderón", github: "Doble-2" },
+  { name: "Jesús Escobar", github: "TheYisusMano" },
+  { name: "Willian Hernández", github: "williancristoferhernandezb-png" },
+  { name: "Nelson Uzcategui", github: "nefux" },
+  { name: "David Pérez", github: "davidapd19" },
+];
+---
+
+<ProjectLayout
+  project={project}
+  coverCaption={isSpanish ? "Portada de la presentación de Pernil. El bote ilustra el flujo en Devnet." : "Pernil’s presentation cover. The sample pot illustrates the Devnet flow."}
+>
+  <ProjectNarrative name="Pernil" lang={isSpanish ? "es" : "en"} accent="#8ce5c3" {copy} {images} />
+  <ProjectEvent
+    certificate="dev3pack-pernil"
+    slug="pernil"
+    lang={isSpanish ? "es" : "en"}
+    accent="#8ce5c3"
+    title="Dev3pack Global Hackathon"
+    milestone={isSpanish ? "5.º en Venezuela" : "5th in Venezuela"}
+    timeline={isSpanish ? [
+      { date: "28 nov 2026", text: "El repositorio registra la integración de autenticación y el programa en Devnet." },
+      { date: "29 nov", text: "Primera evaluación de producto por IA." },
+      { date: "4 dic", text: "Publicación de la clasificación de Dev3pack." },
+    ] : [
+      { date: "Nov 28, 2026", text: "The repository records the authentication integration and Devnet program." },
+      { date: "Nov 29", text: "Initial AI product review." },
+      { date: "Dec 4", text: "Dev3pack publishes the leaderboard." },
+    ]}
+    context={isSpanish
+      ? "La edición de noviembre de 2026 reunió 551 proyectos de 49 países. La clasificación nacional y la evaluación inicial de producto se publicaron por separado."
+      : "The November 2026 edition ranked 551 projects from 49 countries. The national leaderboard and the initial product review were published separately."}
+    team={team}
+    video={{
+      poster: "/projects/pernil/pot.webp",
+      width: 1920,
+      height: 1080,
+      description: isSpanish ? "Video de presentación de Pernil. Los saldos y rendimientos de la demo son simulados." : "Pernil’s presentation video. Balances and returns in the demo are simulated.",
+      transcript: isSpanish
+        ? "El video presenta la portada, el panel de botes y las pantallas de un viaje en grupo. Muestra los aportes, el saldo en USDC de ejemplo y los controles para ponerse de acuerdo sobre el plan."
+        : "The video introduces the landing screen, the pots dashboard, and a group trip. It shows member contributions, a sample USDC balance, and the controls for deciding on a plan.",
+    }}
+    scores={[
+      { label: isSpanish ? "Producto · evaluación inicial" : "Product · initial review", value: 5.6 },
+      { label: isSpanish ? "Claridad del producto" : "Product clarity", value: 6.9 },
+      { label: isSpanish ? "Impacto en el mundo real" : "Real-world impact", value: 5.5 },
+      { label: isSpanish ? "Demo y presentación" : "Demo & pitch", value: 3.5 },
+    ]}
+    links={[
+      { label: isSpanish ? "Clasificación oficial" : "Official leaderboard", url: "https://app.dev3pack.xyz/hackathon/leaderboard" },
+      { label: isSpanish ? "App en Render" : "App on Render", url: "https://pernil-web.onrender.com/" },
+      { label: isSpanish ? "Programa en Solana Devnet" : "Program on Solana Devnet", url: "https://explorer.solana.com/address/6HWRgTinfTMoxXHEV7RmdvFdYG7QtfeqajGCdqTi6eRB?cluster=devnet" },
+    ]}
+    evidence={[
+      { src: "/projects/pernil/leaderboard.webp", title: isSpanish ? "Clasificación oficial · 5.º en Venezuela" : "Official leaderboard · 5th in Venezuela", width: 1538, height: 355 },
+      { src: "/projects/pernil/judging.webp", title: isSpanish ? "Informe inicial de evaluación de producto por IA" : "Initial AI product judging report", width: 624, height: 402 },
+    ]}
+  />
+</ProjectLayout>

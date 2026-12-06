@@ -1,0 +1,154 @@
+---
+import { getEntry } from "astro:content";
+
+interface Props {
+  certificate: "30x-ramas" | "dev3pack-pernil";
+  slug: "ramas" | "pernil";
+  lang: "es" | "en";
+  title: string;
+  context: string;
+  accent: string;
+  milestone?: string;
+  timeline: { date: string; text: string }[];
+  team: { name: string; github?: string }[];
+  video: { poster: string; description: string; transcript: string; width: number; height: number };
+  links?: { label: string; url: string }[];
+  scores?: { label: string; value: number }[];
+  evidence?: { src: string; title: string; width: number; height: number }[];
+}
+
+const { certificate, slug, lang, title, context, accent, milestone, timeline, team, video, links = [], scores = [], evidence = [] } = Astro.props;
+const es = lang === "es";
+const data = (await getEntry("certifieds", certificate))!.data;
+const image = `/certifieds/hd/${data.asset}.webp`;
+const caption = es ? data.note : data.note_en;
+const document = data.pdf ? `/certifieds/${data.asset}.pdf` : data.url;
+const number = new Intl.NumberFormat(es ? "es-VE" : "en-US", { minimumFractionDigits: 1 });
+---
+
+<section class="container-page pb-24 md:pb-32">
+  <div class="container-content">
+    <h2 class="type-h2">{es ? "Demo en video" : "Video demo"}</h2>
+    <figure class="mt-8">
+      <video
+        class="block h-auto w-full rounded-md border border-white/15 bg-black"
+        controls
+        playsinline
+        preload="none"
+        width={video.width}
+        height={video.height}
+        poster={video.poster}
+        aria-label={es ? `Demo de ${slug}` : `${slug} demo`}
+      >
+        <source src={`/projects/${slug}/demo.mp4`} type="video/mp4" />
+        <a href={`/projects/${slug}/demo.mp4`}>{es ? "Abrir video" : "Open video"}</a>
+      </video>
+      <figcaption class="mt-4 max-w-3xl text-muted-foreground">{video.description}</figcaption>
+    </figure>
+    <details class="mt-4 max-w-3xl text-sm text-muted-foreground">
+      <summary class="cursor-pointer text-white">{es ? "Descripción del video" : "Video description"}</summary>
+      <p class="mt-2 leading-relaxed">{video.transcript}</p>
+    </details>
+  </div>
+</section>
+
+<section class="case-event container-page pb-24 md:pb-32" style={{ "--event-accent": accent }}>
+  <div class="container-content">
+    <div class="grid items-start gap-10 md:grid-cols-[1.2fr_0.8fr] md:gap-16">
+      <div>
+        {milestone && <p class="case-event__accent mb-3 type-meta">{title}</p>}
+        <h2 class="type-h2">{milestone || title}</h2>
+        <p class="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">{context}</p>
+        <ol class="case-event__timeline mt-7 grid gap-4">
+          {timeline.map(({ date, text }) => (
+            <li class="grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-3">
+              <span class="case-event__accent font-mono text-sm">{date}</span>
+              <span>{text}</span>
+            </li>
+          ))}
+        </ol>
+        {scores.length > 0 && (
+          <dl class="mt-8 divide-y divide-white/15 border-y border-white/15">
+            {scores.map(({ label, value }, i) => (
+              <div class="grid grid-cols-[1fr_auto] items-baseline gap-3 py-3">
+                <dt>{label}</dt>
+                <dd class:list={["case-event__accent font-display tabular-nums", i === 0 ? "text-4xl" : "text-xl"]}>{number.format(value)}/10</dd>
+                {i > 0 && (
+                  <div class="col-span-2 h-1 bg-white/10" aria-hidden="true">
+                    <div class="case-event__bar h-full" style={`width:${value * 10}%`}></div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </dl>
+        )}
+        {links.length > 0 && (
+          <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-3">
+            {links.map(({ label, url }) => (
+              <li><a class="text-[#f3bb86] underline underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <figure class="case-event__certificate">
+        <button class="card block w-full overflow-hidden p-2" type="button" data-zoom={image} aria-label={es ? "Ampliar certificado de participación" : "Enlarge participation certificate"}>
+          <img class="aspect-square w-full object-contain" src={image} alt={es ? data.name : data.name_en} loading="lazy" decoding="async" />
+        </button>
+        <figcaption class="mt-4 text-sm leading-relaxed text-muted-foreground">{caption}</figcaption>
+        {document && (
+          <a class="mt-3 inline-block text-sm text-[#f3bb86] underline underline-offset-4" href={document} target="_blank" rel="noopener noreferrer">
+            {es ? "Abrir certificado" : "Open certificate"} ↗
+          </a>
+        )}
+      </figure>
+    </div>
+
+    {evidence.length > 0 && (
+      <div class="mt-10 grid items-start gap-5 md:grid-cols-2">
+        {evidence.map(({ src, title: label, width, height }) => (
+          <figure>
+            <button class="card block w-full overflow-hidden" type="button" data-zoom={src} aria-label={label}>
+              <img class="h-auto w-full" src={src} alt={label} width={width} height={height} loading="lazy" decoding="async" />
+            </button>
+            <figcaption class="mt-3 text-sm text-muted-foreground">{label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+
+  </div>
+</section>
+
+<section class="container-page pb-24 md:pb-32">
+  <div class="container-content">
+    <h2 class="type-h2">{es ? "El equipo" : "The team"}</h2>
+    <ul class="mt-5 grid gap-3 sm:grid-cols-3">
+      {team.map(({ name, github }) => (
+        <li class="rounded-md border border-white/15 bg-[#211e35] p-5">
+          <span class="block text-lg font-semibold">{name}</span>
+          {github && <a class="mt-1 inline-block text-sm text-muted-foreground underline underline-offset-4" href={`https://github.com/${github}`} target="_blank" rel="noopener noreferrer">@{github}</a>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .case-event__accent {
+    color: var(--event-accent);
+  }
+
+  .case-event__bar {
+    background: var(--event-accent);
+  }
+
+  .case-event__timeline {
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--event-accent);
+  }
+
+  .case-event__certificate button {
+    box-shadow: 0.25rem 0.25rem 0 color-mix(in srgb, var(--event-accent) 35%, transparent);
+  }
+</style>

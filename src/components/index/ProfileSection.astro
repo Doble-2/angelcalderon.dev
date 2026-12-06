@@ -30,7 +30,7 @@ const srcset = (name: string) => `/hero/${name}-1280.webp 1280w, /hero/${name}-2
       const d = new Date(Date.now() - 4 * 36e5);
       const h = q !== null && q !== "" && !isNaN(+q) ? +q : d.getUTCHours() + d.getUTCMinutes() / 60;
       // [cielo alto, horizonte] aproximados a la paleta del 3D
-      const sky = h < 5.4 || h > 18.6 ? ["#05081a", "#161c42"] : h < 6.8 ? ["#231d44", "#d98b8a"] : h < 17.2 ? ["#2060b2", "#9fc3e6"] : ["#26376e", "#f0a888"];
+      const sky = h < 5.4 || h > 18.6 ? ["#10194a", "#413764"] : h < 6.8 ? ["#1d295a", "#da8a92"] : h < 17.2 ? ["#2060b2", "#9fc3e6"] : ["#26376e", "#f0a888"];
       hero.style.setProperty("--hero-bg", `linear-gradient(180deg, ${sky[0]} 0%, ${sky[1]} 58%, #0c0e14 100%)`);
     })();
   </script>

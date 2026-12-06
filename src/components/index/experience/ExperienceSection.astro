@@ -17,8 +17,8 @@ const stats = [
   { value: "#3", label: t("stat_tech") },
 ];
 
-const stackA = ["Python", "FastAPI", "Nextjs", "React", "Typescript", "Astro", "TailwindCSS", "Nodejs", "PostgreSQL", "Redis", "MongoDB", "Docker", "Vercel"];
-const stackB = ["Flutter", "Dart", "React Native", "RAG", "AI Agents", "LLM", "OpenAI", "DeepSeek API", "Vector DB", "WhatsApp Cloud API", "Firebase", "GitHub Actions", "Linux (Arch)"];
+const stackA = ["Python", "FastAPI", "Nextjs", "React", "Typescript", "Astro", "TailwindCSS", "Nodejs", "Express", "PostgreSQL", "Supabase", "Redis", "MongoDB", "Docker", "Vercel", "Render"];
+const stackB = ["Flutter", "Dart", "Riverpod", "React Native", "Rust", "Solana", "Smart Contracts", "RAG", "AI Agents", "MCP", "LLM", "OpenAI", "DeepSeek API", "Vector DB", "OAuth 2.0", "WhatsApp Cloud API", "Firebase", "GitHub Actions", "Linux (Arch)"];
 
 const timeline = jobs.map((j) => ({
   period: j.period[L],
@@ -31,11 +31,11 @@ const timeline = jobs.map((j) => ({
 ---
 
 <div class="container-content">
-  <h2 class="type-h2">{t("nav_experience")}</h2>
+  <h2 class="type-h2 chapter-heading">{t("nav_experience")}</h2>
 
-  <dl class="mt-12 grid grid-cols-2 gap-y-10 md:grid-cols-4">
+  <dl class="experience-results mt-10 grid grid-cols-2 md:grid-cols-4">
     {stats.map((s) => (
-      <div class="flex flex-col border-l border-white/10 pl-5">
+      <div class="flex flex-col">
         <dt class="mt-2 max-w-[14rem] text-sm text-muted-foreground text-pretty">{s.label}</dt>
         <dd class="order-first font-display text-[clamp(3.5rem,6.2vw,6rem)] leading-none text-white whitespace-nowrap">{s.value}</dd>
       </div>
@@ -45,7 +45,7 @@ const timeline = jobs.map((j) => ({
   <!-- Trayectoria: los 3 trabajos más recientes con detalle; el resto, compacto y plegado -->
   <div class="mt-16">
     <h3 class="mb-6 text-lg font-semibold text-white">{t("exp_timeline_title")}</h3>
-    <ol class="divide-y divide-white/10 border-y border-white/10">
+    <ol class="experience-timeline">
       {timeline.slice(0, 3).map((e) => (
         <li class="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[11rem_1fr]">
           <div class="text-xs uppercase tracking-wider text-muted-foreground md:pt-1">
@@ -61,7 +61,7 @@ const timeline = jobs.map((j) => ({
       ))}
     </ol>
     <details class="group border-b border-white/10">
-      <summary class="flex cursor-pointer list-none items-center justify-between py-4 text-sm font-semibold text-white/80 hover:text-white [&::-webkit-details-marker]:hidden">
+      <summary class="flex cursor-pointer list-none items-center justify-between py-4 text-sm font-semibold text-white/80 hover:text-white focus-visible:text-white [&::-webkit-details-marker]:hidden">
         {t("exp_more")} ({timeline.length - 3})
         <span class="transition-transform group-open:rotate-180" aria-hidden="true">⌄</span>
       </summary>
@@ -75,7 +75,6 @@ const timeline = jobs.map((j) => ({
       </ol>
     </details>
   </div>
-</div>
 </div>
 
 <!-- Stack: dos franjas en sentidos opuestos -->

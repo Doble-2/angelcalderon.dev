@@ -46,19 +46,21 @@ const profilePageJsonLd = JSON.stringify({
   <Cablecar lang={lang} t={t} />
   <ProfileSection lang={lang} t={t} />
 
-  <ProjectSection lang={lang} t={t} />
+  <div class="portfolio">
+    <ProjectSection lang={lang} t={t} />
 
-  <Section id="sobre-mi" ariaLabel="About Me">
-    <AboutSection lang={lang} t={t} />
-  </Section>
+    <Section className="portfolio-chapter" id="sobre-mi" ariaLabel="About Me">
+      <AboutSection lang={lang} t={t} />
+    </Section>
 
-  <Section id="experiencia" ariaLabel="Experience">
-    <ExperienceSection lang={lang} t={t} />
-  </Section>
+    <Section className="portfolio-chapter" id="experiencia" ariaLabel="Experience">
+      <ExperienceSection lang={lang} t={t} />
+    </Section>
 
-  <Section id="certificados" ariaLabel="Certificates">
-    <CertifiedSection lang={lang} t={t} />
-  </Section>
+    <Section className="portfolio-chapter" id="certificados" ariaLabel="Certificates">
+      <CertifiedSection lang={lang} t={t} />
+    </Section>
 
-  <Contact lang={lang} t={t} />
+    <Contact lang={lang} t={t} />
+  </div>
 </Layout>

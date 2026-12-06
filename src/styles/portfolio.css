@@ -1,0 +1,346 @@
+.portfolio,
+.case-heading {
+  --ink-night: #141424;
+  --ink-deep: #0c0e14;
+  --ink-light: #fff3df;
+  --ink-amber: #f3bb86;
+  --ink-rule: #aaa1df40;
+  --ink-dots: radial-gradient(circle, #bcb0fc45 0.05rem, transparent 0.075rem);
+}
+
+.portfolio {
+  isolation: isolate;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse 75% 14% at 98% 34%, #30204470, transparent),
+    radial-gradient(ellipse 80% 20% at 0% 57%, #2423498a, transparent),
+    linear-gradient(var(--ink-deep), var(--ink-night) 23%, #101121 55%, var(--ink-deep));
+}
+
+.chapter-heading {
+  color: var(--ink-light);
+  font-size: clamp(2.75rem, 7vw, 6.4rem);
+  letter-spacing: -0.018em;
+}
+
+.portfolio-chapter > div > .container-content {
+  position: relative;
+}
+
+.portfolio #sobre-mi {
+  position: relative;
+  isolation: isolate;
+}
+
+.portfolio #sobre-mi::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/hero/avila-illustrated.webp") 60% 25% / cover no-repeat;
+  mask-image: radial-gradient(ellipse 60% 64% at 24% 42%, #000, transparent 85%);
+  opacity: 0.23;
+  pointer-events: none;
+}
+
+.portfolio-chapter > div > .container-content::before {
+  content: "";
+  position: absolute;
+  inset: -2rem 0 auto;
+  height: 0.0625rem;
+  background: linear-gradient(90deg, var(--ink-amber) 2rem, var(--ink-rule) 2rem, transparent 82%);
+  pointer-events: none;
+}
+
+.projects-chapter {
+  position: relative;
+}
+
+.project-stage-scroll {
+  position: relative;
+  isolation: isolate;
+  padding-block: 5rem 2.75rem;
+}
+
+.project-stage-scroll::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--ink-deep), #0e132a5c 27%, #151327ac 68%, #141424),
+    url("/hero/avila-illustrated.webp") center 55% / cover no-repeat;
+  pointer-events: none;
+}
+
+.is-pinned .project-stage-scroll {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 4.5rem 2.25rem;
+}
+
+.gallery-heading {
+  padding-bottom: 0.85rem;
+  border-bottom: 0.0625rem solid var(--ink-rule);
+  gap: 0.75rem;
+}
+
+.gallery-index {
+  color: var(--ink-amber);
+  line-height: 1;
+}
+
+.project-viewport {
+  overflow-x: auto;
+  padding-block: 0.3rem 0.55rem;
+  scroll-snap-type: x mandatory;
+}
+
+.is-pinned .project-viewport {
+  overflow: clip;
+  scroll-snap-type: none;
+}
+
+.project-slide {
+  scroll-snap-align: center;
+}
+
+.project-frame {
+  height: 100%;
+  padding: clamp(0.35rem, 0.7vw, 0.6rem);
+  border-radius: 0.3rem;
+  border: 0.0625rem solid #c5bbe97a;
+  background: #2b2844;
+  box-shadow: 0.25rem 0.3rem 0 #141221, 0.45rem 0.55rem 0 #71669776;
+}
+
+.project-frame:hover,
+.project-frame:has(.card-link:focus-visible) {
+  border-color: var(--ink-amber);
+}
+
+.project-frame .card-link::after {
+  border-radius: inherit;
+}
+
+.project-frame__image {
+  aspect-ratio: 4 / 3;
+  border-radius: 0.12rem;
+  border: 0.0625rem solid #0c0e14;
+}
+
+.project-frame__image img {
+  aspect-ratio: 4 / 3;
+}
+
+.project-caption {
+  min-height: 7rem;
+  padding: 0.85rem 0.55rem 0.6rem;
+}
+
+.project-caption__title {
+  color: var(--ink-light);
+  font-size: clamp(1.75rem, 4.2vw, 3rem);
+  line-height: 1.04;
+}
+
+.project-metrics dd {
+  color: var(--ink-amber);
+}
+
+.project-caption__arrow {
+  background: var(--ink-light);
+  color: #25192e;
+}
+
+.gallery-progress,
+.gallery-progress > div {
+  height: 0.125rem;
+}
+
+.gallery-progress {
+  background: var(--ink-rule);
+}
+
+.gallery-progress > div {
+  transform: scaleX(0.25);
+  transform-origin: left;
+  background: var(--ink-amber);
+}
+
+.project-index {
+  padding-top: 0.75rem;
+}
+
+.project-index .project-row svg {
+  color: var(--ink-amber);
+}
+
+.portfolio .about-photo {
+  border-radius: 0.3rem;
+  border: 0.0625rem solid #ccbee3b0;
+  box-shadow: 0.35rem 0.35rem 0 #191624, 0.62rem 0.62rem 0 #aa70927a;
+}
+
+.portfolio .about-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ink-dots) 0 0 / 0.28rem 0.28rem;
+  mask-image: linear-gradient(135deg, #000, transparent 45%, transparent 72%, #000);
+  mix-blend-mode: screen;
+  opacity: 0.45;
+}
+
+.about-note {
+  border-left: 0.125rem solid var(--ink-amber);
+}
+
+.experience-results {
+  border: 0.0625rem solid var(--ink-rule);
+  background:
+    linear-gradient(100deg, #18172cee 20%, #2c2847b5),
+    var(--ink-dots) 0 0 / 0.32rem 0.32rem;
+  box-shadow: 0.28rem 0.3rem 0 #292442;
+}
+
+.experience-results > div {
+  min-width: 0;
+  padding: clamp(0.85rem, 2.5vw, 1.75rem);
+  border: 0.0625rem solid var(--ink-rule);
+  border-width: 0 0.0625rem 0.0625rem 0;
+}
+
+.experience-results dd {
+  color: var(--ink-amber);
+  font-size: clamp(2.75rem, 6vw, 6rem);
+}
+
+.experience-timeline {
+  padding-inline-start: 1.1rem;
+  margin-inline-start: 0.3rem;
+  border-inline-start: 0.0625rem solid var(--ink-rule);
+}
+
+.experience-timeline > li {
+  position: relative;
+  border-top: 0.0625rem solid var(--ink-rule);
+}
+
+.experience-timeline > li::before {
+  content: "";
+  position: absolute;
+  width: 0.45rem;
+  height: 0.45rem;
+  inset: 1.62rem auto auto -1.35rem;
+  border-radius: 50%;
+  background: var(--ink-amber);
+  box-shadow: 0 0 0 0.22rem #1c1a32;
+}
+
+.award-archive {
+  border-left: 0.0625rem solid var(--ink-rule);
+  padding-left: clamp(1rem, 3vw, 2rem);
+}
+
+.archive-year {
+  color: #cfb7de;
+}
+
+.portfolio .cert-paper {
+  border-radius: 0.3rem;
+  background: var(--ink-light);
+  box-shadow: 0.28rem 0.32rem 0 #5f4d79, 0.5rem 0.58rem 0 #301c48;
+}
+
+.portfolio .award-stamp {
+  outline: thin dashed #fff3dfb3;
+  outline-offset: -0.45rem;
+}
+
+.portfolio .contact-scene__bg {
+  object-position: 66% 52%;
+  opacity: 0.59;
+  mask-image: linear-gradient(180deg, transparent, #000 24%, #000 68%, transparent);
+}
+
+.portfolio .contact-title {
+  color: var(--ink-light);
+  text-shadow: 0.2rem 0.22rem 0 #1c1431;
+  overflow-wrap: anywhere;
+}
+
+.portfolio .contact-card {
+  border-radius: 0.35rem;
+  border-color: var(--ink-rule);
+  background: #141428e8;
+  box-shadow: 0.32rem 0.35rem 0 #302544;
+}
+
+.portfolio .contact-progress {
+  border-radius: 0.35rem 0.35rem 0 0;
+}
+
+.portfolio .contact-progress > span {
+  background: var(--ink-amber);
+}
+
+.case-heading {
+  isolation: isolate;
+  position: relative;
+}
+
+.case-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0c0e14f8, #0c0e1485 75%),
+    linear-gradient(0deg, var(--ink-deep), #14142421 60%),
+    url("/hero/avila-illustrated.webp") center 48% / cover no-repeat;
+  pointer-events: none;
+}
+
+.case-heading h1 {
+  color: var(--ink-light);
+}
+
+@media (min-width: 640px) {
+  .project-frame__image,
+  .project-frame__image img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .project-caption {
+    padding-inline: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio .marquee {
+    mask-image: none;
+  }
+
+  .portfolio .marquee-track {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .portfolio .marquee-track[aria-hidden] {
+    display: none;
+  }
+
+  .portfolio .project-frame img,
+  .portfolio .cert-paper,
+  .portfolio .award-stamp,
+  .portfolio .project-row {
+    transition: none;
+  }
+}

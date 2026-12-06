@@ -26,9 +26,9 @@ const channels = [
 <!-- Cierre de la página: vuelve la escena del Ávila, como en el hero -->
 <section id="contacto" aria-label={t("contact")} class="contact-scene relative overflow-hidden">
   <img
-    src="/hero/avila-1280.webp"
-    srcset="/hero/avila-1280.webp 1280w, /hero/avila-2560.webp 2560w"
-    sizes="100vw"
+    src="/hero/avila-illustrated.webp"
+    width="1440"
+    height="810"
     alt=""
     loading="lazy"
     decoding="async"
@@ -138,7 +138,7 @@ const channels = [
                     <span class="block text-sm text-muted-foreground">{c.label}</span>
                     <span class="block truncate text-xl md:text-2xl font-semibold text-white">{c.value}</span>
                   </span>
-                  <span class="text-2xl text-white/40 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-[#f48fb1]" aria-hidden="true">↗</span>
+                  <span class="text-2xl text-white/40 transition-[transform,color] group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-[#f48fb1] group-focus-visible:text-[#f48fb1]" aria-hidden="true">↗</span>
                 </a>
               </li>
             ))}
