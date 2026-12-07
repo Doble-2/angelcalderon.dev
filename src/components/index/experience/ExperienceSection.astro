@@ -36,7 +36,7 @@ const timeline = jobs.map((j) => ({
   <dl class="experience-results mt-10 grid grid-cols-2 md:grid-cols-4">
     {stats.map((s) => (
       <div class="flex flex-col">
-        <dt class="mt-2 max-w-[14rem] text-sm text-muted-foreground text-pretty">{s.label}</dt>
+        <dt class="mt-2 max-w-[14rem] text-sm text-white/75 text-pretty">{s.label}</dt>
         <dd class="order-first font-display text-[clamp(3.5rem,6.2vw,6rem)] leading-none text-white whitespace-nowrap">{s.value}</dd>
       </div>
     ))}
@@ -47,15 +47,15 @@ const timeline = jobs.map((j) => ({
     <h3 class="mb-6 text-lg font-semibold text-white">{t("exp_timeline_title")}</h3>
     <ol class="experience-timeline">
       {timeline.slice(0, 3).map((e) => (
-        <li class="grid gap-x-8 gap-y-1 py-5 md:grid-cols-[11rem_1fr]">
-          <div class="text-xs uppercase tracking-wider text-muted-foreground md:pt-1">
+        <li class="grid gap-x-8 gap-y-1.5 py-5 md:grid-cols-[11rem_1fr]">
+          <div class="text-[13px] uppercase tracking-wider text-white/75 md:pt-1">
             <span class="block">{e.period}</span>
-            <span class="mt-0.5 block normal-case tracking-normal text-white/40">{e.mode}</span>
+            <span class="mt-0.5 block normal-case tracking-normal text-white/65">{e.mode}</span>
           </div>
           <div>
-            <h4 class="font-semibold leading-snug text-white">{e.role} <span class="font-normal text-white/60">· {e.company}</span></h4>
-            <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{e.description}</p>
-            <p class="mt-2 text-xs text-white/50">{e.highlights.join(" · ")}</p>
+            <h4 class="text-base font-semibold leading-snug text-white">{e.role} <span class="font-normal text-white/75">· {e.company}</span></h4>
+            <p class="mt-1.5 text-[15px] leading-relaxed text-white/80 sm:text-base">{e.description}</p>
+            <p class="mt-2 text-[13px] leading-relaxed text-white/65">{e.highlights.join(" · ")}</p>
           </div>
         </li>
       ))}
@@ -68,8 +68,8 @@ const timeline = jobs.map((j) => ({
       <ol class="pb-2">
         {timeline.slice(3).map((e) => (
           <li class="grid gap-x-8 py-2.5 text-sm md:grid-cols-[11rem_1fr]">
-            <span class="text-xs uppercase tracking-wider text-muted-foreground md:pt-0.5">{e.period}</span>
-            <span class="text-white">{e.role} <span class="text-white/60">· {e.company}</span> <span class="text-white/40">· {e.highlights.slice(0, 3).join(", ")}</span></span>
+            <span class="text-[13px] uppercase tracking-wider text-white/75 md:pt-0.5">{e.period}</span>
+            <span class="text-white">{e.role} <span class="text-white/75">· {e.company}</span> <span class="text-white/65">· {e.highlights.slice(0, 3).join(", ")}</span></span>
           </li>
         ))}
       </ol>
