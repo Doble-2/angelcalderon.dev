@@ -39,7 +39,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                 <div class="project-media project-frame__image">
                   <picture>
                     {p.thumbMobile && <source media="(max-width: 639px)" srcset={p.thumbMobile} />}
-                    <img src={p.images[0]} alt="" loading={idx < 2 ? "eager" : "lazy"} decoding="async" />
+                    <img src={p.thumb || p.images[0]} alt="" loading={idx < 2 ? "eager" : "lazy"} decoding="async" />
                   </picture>
                 </div>
                 <div class="project-caption flex items-center justify-between gap-4">

@@ -5,6 +5,8 @@ export type Project = {
   subtitle: string;
   description: string;
   images: string[];
+  /** Miniatura horizontal (16:9) para la tarjeta en la portada; si falta, se usa images[0] */
+  thumb?: string;
   /** Miniatura vertical (4:5) para la portada en el móvil; si falta, se recorta images[0] */
   thumbMobile?: string;
   tech: { primary: string[]; tools?: string[] };
@@ -98,6 +100,7 @@ export const projects: Project[] = [
       "/projects/andolimpio/chart.webp",
       "/projects/andolimpio/levels.webp"
     ],
+    thumb: "/projects/andolimpio/thumb.webp",
     thumbMobile: "/projects/andolimpio/thumb-mobile.webp",
     tech: {
       primary: ["Astro", "TypeScript", "Data viz"],
@@ -142,6 +145,7 @@ export const projects: Project[] = [
       "/projects/osint-d2/dashboard-report.webp",
       "/projects/osint-d2/dossier-demo.webp"
     ],
+    thumb: "/projects/osint-d2/thumb.webp",
     thumbMobile: "/projects/osint-d2/thumb-mobile.webp",
     tech: {
       primary: ["Python", "AI Agents", "Cybersecurity"],
@@ -186,6 +190,7 @@ export const projects: Project[] = [
       "/projects/ceflow/patient-report.webp",
       "/projects/ceflow/odontogram.webp"
     ],
+    thumb: "/projects/ceflow/thumb.webp",
     thumbMobile: "/projects/ceflow/thumb-mobile.webp",
     tech: {
       primary: ["React", "Three.js", "AI"],
@@ -230,6 +235,8 @@ export const projects: Project[] = [
       "/projects/eficense/finances.webp",
       "/projects/eficense/docs.webp"
     ],
+    thumb: "/projects/eficense/thumb.webp",
+    thumbMobile: "/projects/eficense/thumb-mobile.webp",
     tech: {
       primary: ["Next.js", "Python", "IoT"],
       tools: ["FastAPI", "PostgreSQL", "Redis", "DeepSeek API"],
