@@ -33,9 +33,9 @@ export const GET = ({ site }: { site?: URL }) => {
       .sort((a, b) => b.order - a.order)
       .map((p) => ({
         loc: `${base}/projects/${encodeURIComponent(p.slug)}`,
-        lastmod: `${p.dateStart}-01-01`,
-        changefreq: "yearly" as const,
-        priority: "0.7",
+        lastmod: p.dateStart === "2026" ? now : `${p.dateStart}-01-01`,
+        changefreq: (p.dateStart === "2026" ? "monthly" : "yearly") as "monthly" | "yearly",
+        priority: p.hidden ? "0.5" : "0.8",
         alternates: [] as { hreflang: string; href: string }[],
       })),
   ];

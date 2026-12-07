@@ -54,15 +54,25 @@ const imageUrl = (() => {
   }
 })();
 
-const alternateEs = new URL("/", SITE).toString();
-const alternateEn = new URL("/en", SITE).toString();
+const isHome = canonicalUrl === SITE || canonicalUrl === `${SITE}/` || canonicalUrl === `${SITE}/en`;
+const alternateEs = isHome ? new URL("/", SITE).toString() : canonicalUrl;
+const alternateEn = isHome ? new URL("/en", SITE).toString() : canonicalUrl;
+
+const imageType = imageUrl.endsWith(".webp")
+  ? "image/webp"
+  : imageUrl.endsWith(".png")
+    ? "image/png"
+    : "image/jpeg";
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": `${SITE}/#person`,
   name: "Ángel Calderón",
+  alternateName: ["Doble-2", "Doble2"],
   url: SITE,
   image: `${SITE}/og.jpg`,
+  knowsLanguage: ["es", "en"],
   description: lang === "en"
     ? "Software Architect & AI Engineer based in Caracas, Venezuela. Building web & mobile products with Python, Next.js, React Native, Flutter, RAG and IoT."
     : "Arquitecto de Software e Ingeniero de IA en Caracas, Venezuela. Desarrollo productos web y mobile con Python, Next.js, React Native, Flutter, RAG e IoT.",
@@ -102,9 +112,11 @@ const personJsonLd = {
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${SITE}/#website`,
   name: "angelcalderon.dev",
   url: SITE,
   inLanguage: lang,
+  publisher: { "@id": `${SITE}/#person` },
 };
 ---
 
@@ -132,7 +144,7 @@ const websiteJsonLd = {
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:type" content={imageType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
