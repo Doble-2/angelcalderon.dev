@@ -1,37 +1,44 @@
-# Ángel Calderón
+# Ángel Calderón (Doble-2)
 
-> Software Architect & AI Engineer based in Caracas, Venezuela. I design and build web & mobile products with a focus on performance, UX, security, and deployment. My stack spans Python, Next.js, React Native, Flutter, RAG systems, and IoT. Open to remote work worldwide.
+> Software Architect & AI Engineer based in Caracas, Venezuela. I design and build web & mobile products with a focus on performance, UX, security, and deployment. My stack spans Python, Next.js, React Native, Flutter, Rust (Solana), RAG systems, autonomous AI agents, and IoT. Open to remote work worldwide.
 
-## About
-- [Portfolio](https://angelcalderon.dev): My personal website showcasing projects, experience, certifications, and contact information.
-- [GitHub](https://github.com/Doble-2): Open-source projects and code repositories.
-- [LinkedIn](https://www.linkedin.com/in/angeld2/): Professional profile, work history, and endorsements.
-- [X / Twitter](https://x.com/angelcaldev): Tech commentary and project updates.
+## Identity & Profiles
+- [Portfolio](https://angelcalderon.dev): Personal website showcasing engineering case studies, experience, and achievements (available in Spanish `/` and English `/en`).
+- [GitHub (@Doble-2)](https://github.com/Doble-2): Open-source repositories and hackathon builds.
+- [LinkedIn](https://www.linkedin.com/in/angeld2/): Professional history and endorsements.
+- [X / Twitter (@angelcaldev)](https://x.com/angelcaldev): Engineering updates and product notes.
 
-## Featured Projects
-- [Andolimpio](https://angelcalderon.dev/projects/andolimpio): Income calculator for Venezuela. Type your monthly household income and see how many Venezuelans live on less, based on the ENCOVI 2025 survey (UCAB), with a curve fitted to the published decile averages. Live at https://andolimpio.angelcalderon.dev. Stack: Astro, TypeScript, SVG.
-- [Céflow](https://angelcalderon.dev/projects/ceflow): 3D dental planning in the browser, 5th place of 22 teams (3rd in technical execution) at Platanus Hack 26 Caracas. Dentists load intraoral scans (STL, OBJ, PLY) and CBCT (DICOM) and get a 3D planning draft without CAD licenses or GPUs; patients get an interactive 3D report. Stack: React, Three.js, TypeScript, Web Workers, Vercel AI SDK.
-- [OSINT-D2](https://angelcalderon.dev/projects/osint-d2): Autonomous AI agent for identity investigation. Give it a username or email and it scans 20+ platforms, finds new leads, pivots on them autonomously, and delivers an evidence-based profile (6 dimensions, 3 of them opt-in because they are sensitive) as a PDF dossier. Open source, Docker-ready, with AI able to run locally via Ollama. Stack: Python, FastAPI, Playwright, Docker.
-- [Eficense Residence](https://angelcalderon.dev/projects/eficense): IoT & AI security ecosystem for residential management. Bridges physical security hardware with modern cloud architecture, automating visitor access and financial reporting for 150+ unit condominiums. Stack: Next.js, Python, FastAPI, PostgreSQL, Redis, DeepSeek API.
-- [Studia](https://angelcalderon.dev/projects/studia): AI-powered EdTech SaaS. Omnichannel AI tutoring ecosystem for schools that ingests institutional data to create personalized RAG agents for students, accessible directly via WhatsApp. Stack: React Native, Python, FastAPI, WhatsApp Cloud API, Vector DB.
-- [Scenery](https://angelcalderon.dev/projects/scenery): Modern CLI wallpaper manager for Linux power users. High-performance tool to manage, tag, and organize large wallpaper collections, integrating seamlessly with tiling window managers like Hyprland. Stack: Python, Typer, Rich.
-- [Born AI](https://angelcalderon.dev/projects/born-ai): Predictive genetics with LLMs. Web app using OpenAI to generate explanatory prediction summaries from structured inputs. 2nd Place Winner in a coding competition. Stack: Next.js, OpenAI, TailwindCSS.
-- [Appod](https://angelcalderon.dev/projects/appod): NASA's Astronomy Picture of the Day, redesigned in 2026 around the photograph. Flutter app for web and Android with a photo calendar, a 30-year archive, favorites and offline cache; downloads 98% less image data. Stack: Flutter, Dart, Firebase.
+## Featured Projects (ordered by impact)
+- [OSINT-D2](https://angelcalderon.dev/projects/osint-d2): Autonomous AI agent for identity investigation. Scans 20+ platforms with 9 agent tools, pivots autonomously, and outputs an evidence-based PDF dossier (6 dimensions, 3 opt-in). 547 tests, Docker-ready, supports local AI via Ollama. Stack: Python, FastAPI, Typer, Playwright, WeasyPrint, Docker, Ollama.
+- [Céflow](https://angelcalderon.dev/projects/ceflow): 3D dental planning in the browser — 5th of 22 teams (3rd in technical execution) at Platanus Hack 26 Caracas. Uses Web Workers, BVH, ICP, and Marching Cubes to render intraoral scans (STL, OBJ, PLY) and CBCT (DICOM) with no CAD license or dedicated GPU, plus an interactive FDI patient report. 1,000+ tests. Stack: React, Three.js, TypeScript, Web Workers, Vercel AI SDK.
+- [Eficense Residence](https://angelcalderon.dev/projects/eficense): Production IoT & AI residential security ecosystem serving 150+ condominium units. Bridges physical gate hardware (ESP32) with cloud architecture, Telegram QR visitor passes, and real-time financial reporting. Role: Lead Software Architect. Stack: Next.js, Python, FastAPI, PostgreSQL, Redis, DeepSeek API.
+- [Andolimpio](https://angelcalderon.dev/projects/andolimpio): Venezuela household income distribution calculator built on the ENCOVI 2025 survey (11,352 households, UCAB). Fits a continuous curve to published decile averages with every figure cited to its source slide, delivered in a ~19 KB page. Live at https://andolimpio.angelcalderon.dev. Stack: Astro, TypeScript, SVG.
+
+## Additional Case Studies
+- [Appod](https://angelcalderon.dev/projects/appod): NASA Astronomy Picture of the Day redesigned in 2026 for Web & Android. 30-year archive, offline cache, and 98% less image data downloaded. Stack: Flutter, Dart, Firebase.
+- [Pernil](https://angelcalderon.dev/projects/pernil): Shared pots for group expenses on Solana Devnet — 5th place in Venezuela at Dev3pack Global Hackathon. Combines a Flutter app and Express/PostgreSQL API with a Rust vault program. Stack: Flutter, Node.js, Rust, Solana.
+- [Ramas](https://angelcalderon.dev/projects/ramas): Savings rule simulator and approval assistant built for Belo during the 2nd 30X Hackathon. Replays 6 months of exchange-rate data and separates simulation from execution via MCP. Stack: Flutter, FastAPI, Supabase, MCP.
+- [Scenery](https://angelcalderon.dev/projects/scenery): Open-source Linux CLI/TUI wallpaper manager integrated with tiling window managers like Hyprland. Stack: Python, Typer, Rich.
+- [Born AI](https://angelcalderon.dev/projects/born-ai): Predictive genetics with LLMs — 2nd Place Winner in Codicon 2024. Stack: Next.js, OpenAI, TailwindCSS.
+
+## Verified Key Metrics
+- **−85%** payroll and settlement processing time at TecnoRed (automated workflows + microservice).
+- **547 tests** across the OSINT-D2 autonomous agent and CLI.
+- **1,000+ tests** in Céflow (3D dental planning, 5th/22 and 3rd in technical execution at Platanus Hack 26).
+- **150+ units** running Eficense Residence in production.
+- **~19 KB** page weight for Andolimpio (ENCOVI 2025 simulator).
 
 ## Core Expertise
-- **AI & Agents**: RAG pipelines, autonomous agents, LLM integration (OpenAI, Ollama, DeepSeek), vector databases
+- **AI & Agents**: Autonomous agents, MCP, RAG pipelines, LLM integration (OpenAI, Ollama, DeepSeek)
 - **Cybersecurity**: OSINT tooling, identity investigation, security-first architecture
-- **Web Development**: Next.js, React, Astro, TailwindCSS, TypeScript, Vercel
-- **Mobile Development**: React Native, Flutter, Dart
-- **Backend & APIs**: Python, FastAPI, Django, Flask, Node.js, GraphQL
-- **Infrastructure**: Docker, Kubernetes, AWS, Google Cloud, PostgreSQL, Redis, Firebase
-- **IoT**: Hardware-software integration, real-time sync, embedded systems
-- **Design**: Figma, Adobe XD, UX/UI design systems
+- **Web & 3D**: Next.js, React, Astro, Three.js, Web Workers, TypeScript, TailwindCSS
+- **Mobile**: Flutter, Dart, React Native
+- **Backend, Data & Infra**: Python, FastAPI, Node.js, Rust (Solana), PostgreSQL, Redis, Docker, AWS, Vercel
+- **IoT**: Hardware-software integration, real-time sync, ESP32/Telegram automation
 
 ## Contact
 - Location: Caracas, Venezuela (UTC−4)
-- Available for remote work globally
-- Response time: Less than 24 hours
+- Availability: Remote work worldwide (ES / EN)
 - Website: https://angelcalderon.dev
 - GitHub: https://github.com/Doble-2
 - LinkedIn: https://www.linkedin.com/in/angeld2/

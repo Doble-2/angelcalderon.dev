@@ -41,6 +41,7 @@ const docsUrl = safeUrl(project.links?.docs);
 
 const images = (project.images || []).filter(Boolean);
 const cover = Astro.props.cover || images[0] || "/og.jpg";
+const ogImage = Astro.props.cover || project.thumb || cover;
 const gallery = (Astro.props.gallery ?? images.filter((src) => src !== cover)).filter(Boolean);
 const stack = Array.from(new Set([...(project.tech?.primary ?? []), ...(project.tech?.tools ?? [])]));
 
@@ -86,22 +87,32 @@ const breadcrumbJsonLd = {
 
 const projectJsonLd = {
   "@context": "https://schema.org",
-  "@type": "CreativeWork",
+  "@type": ["SoftwareApplication", "TechArticle"],
+  "@id": `${SITE}/projects/${encodeURIComponent(project.slug)}#project`,
   name: project.name,
+  headline: pageTitle,
   description: project.description,
-  image: cover.startsWith("http") ? cover : `${SITE}${cover}`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Web, Cross-platform",
+  image: ogImage.startsWith("http") ? ogImage : `${SITE}${ogImage}`,
   url: `${SITE}/projects/${encodeURIComponent(project.slug)}`,
+  mainEntityOfPage: `${SITE}/projects/${encodeURIComponent(project.slug)}`,
+  ...(repoUrl ? { codeRepository: repoUrl } : {}),
+  ...(demoUrl ? { sameAs: demoUrl } : {}),
   author: {
+    "@id": `${SITE}/#person`,
     "@type": "Person",
     name: "Ángel Calderón",
+    alternateName: "Doble-2",
     url: SITE,
   },
   dateCreated: `${project.dateStart}-01-01`,
+  datePublished: `${project.dateStart}-01-01`,
   keywords: [...(project.tech?.primary ?? []), ...(project.tech?.tools ?? [])].join(", "),
 };
 ---
 
-<Layout title={pageTitle} description={pageDescription} image={cover}>
+<Layout title={pageTitle} description={pageDescription} image={ogImage}>
   <!-- JSON-LD: Breadcrumb + Project structured data -->
   <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(projectJsonLd)} />
