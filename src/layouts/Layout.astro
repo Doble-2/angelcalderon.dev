@@ -163,7 +163,15 @@ const websiteJsonLd = {
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Anton&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Anton&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
 
@@ -172,6 +180,154 @@ const websiteJsonLd = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />
   </head>
   <body class="max-w-screen bg-background text-foreground">
+    <!-- Intro de carga: dos cuadros que interactúan y se acomodan para formar el logo -->
+    <div id="d2-loader" class="d2-loader" aria-hidden="true">
+      <div class="d2-loader__glow"></div>
+      <div class="d2-loader__ring"></div>
+      <div class="d2-loader__mark">
+        <span class="d2-sq d2-sq--a"></span>
+        <span class="d2-sq d2-sq--b"></span>
+      </div>
+    </div>
+    <script is:inline>
+      (() => {
+        const el = document.getElementById("d2-loader");
+        if (!el) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const internal = document.referrer && document.referrer.startsWith(location.origin);
+        if (reduce || internal) {
+          el.remove();
+          return;
+        }
+        el.classList.add("is-active");
+        let closed = false;
+        const finish = () => {
+          if (closed) return;
+          closed = true;
+          el.classList.add("is-done");
+          setTimeout(() => el.remove(), 440);
+        };
+
+        const minAnim = new Promise((r) => setTimeout(r, 1350));
+        const domReady =
+          document.readyState === "loading"
+            ? new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }))
+            : Promise.resolve();
+        const heroReady = domReady.then(() => {
+          const h = document.querySelector("[data-hero]");
+          if (!h) {
+            return document.readyState === "complete"
+              ? Promise.resolve()
+              : new Promise((r) => window.addEventListener("load", r, { once: true }));
+          }
+          if (h.classList.contains("is-3d") || h.classList.contains("no-3d")) return Promise.resolve();
+          return new Promise((r) => window.addEventListener("hero:ready", r, { once: true }));
+        });
+
+        Promise.all([minAnim, heroReady]).then(finish);
+        setTimeout(finish, 4000);
+      })();
+    </script>
+    <style is:inline>
+      .d2-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        place-items: center;
+        background: #0c0e14;
+        pointer-events: none;
+        transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.42s;
+      }
+      .d2-loader.is-active {
+        display: grid;
+      }
+      .d2-loader.is-done {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .d2-loader.is-done .d2-loader__mark {
+        transform: scale(1.08);
+        transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .d2-loader__glow {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(243, 187, 134, 0.16) 0%, rgba(80, 92, 130, 0.12) 45%, transparent 72%);
+        filter: blur(26px);
+        animation: d2-glow 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .d2-loader__ring {
+        position: absolute;
+        width: 132px;
+        height: 132px;
+        border-radius: 999px;
+        border: 1px solid rgba(243, 187, 134, 0.22);
+        opacity: 0;
+        animation: d2-ring 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .d2-loader__mark {
+        position: relative;
+        width: 88px;
+        height: 88px;
+        isolation: isolate;
+        animation: d2-lock 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .d2-sq {
+        position: absolute;
+        background: #ffffff;
+        mix-blend-mode: exclusion;
+        will-change: transform, opacity;
+      }
+      .d2-sq--a {
+        left: 5px;
+        bottom: 5px;
+        width: 54px;
+        height: 54px;
+        border-radius: 6px;
+        animation: d2-sq-a 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .d2-sq--b {
+        right: 5px;
+        top: 5px;
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        animation: d2-sq-b 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes d2-sq-a {
+        0%   { opacity: 0; transform: translate(-40px, 40px) rotate(-24deg) scale(0.65); }
+        32%  { opacity: 1; transform: translate(-18px, 18px) rotate(-10deg) scale(0.92); }
+        65%  { opacity: 1; transform: translate(8px, -8px) rotate(6deg) scale(1.05); }
+        86%  { opacity: 1; transform: translate(-2px, 2px) rotate(-1.5deg) scale(1); }
+        100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      }
+      @keyframes d2-sq-b {
+        0%   { opacity: 0; transform: translate(40px, -40px) rotate(24deg) scale(0.65); }
+        32%  { opacity: 1; transform: translate(18px, -18px) rotate(10deg) scale(0.92); }
+        65%  { opacity: 1; transform: translate(-8px, 8px) rotate(-6deg) scale(1.05); }
+        86%  { opacity: 1; transform: translate(2px, -2px) rotate(1.5deg) scale(1); }
+        100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      }
+      @keyframes d2-lock {
+        0%, 66% { transform: scale(1); }
+        82%     { transform: scale(1.08); }
+        100%    { transform: scale(1); }
+      }
+      @keyframes d2-ring {
+        0%, 58% { opacity: 0; transform: scale(0.75); }
+        78%     { opacity: 0.75; transform: scale(1.02); }
+        100%    { opacity: 0; transform: scale(1.32); }
+      }
+      @keyframes d2-glow {
+        0%   { opacity: 0; transform: scale(0.6); }
+        68%  { opacity: 1; transform: scale(1.1); }
+        100% { opacity: 0.8; transform: scale(1); }
+      }
+    </style>
+
     <a href="#main-content" class="sr-only focus:not-sr-only">{lang === "en" ? "Skip to content" : "Saltar al contenido"}</a>
 
     <NavBar lang={lang} t={t} />

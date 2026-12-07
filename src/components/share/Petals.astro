@@ -16,6 +16,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (back && front && !reduceMotion) {
+    const initPetals = () => {
     const bctx = back.getContext("2d")!;
     const fctx = front.getContext("2d")!;
 
@@ -402,5 +403,11 @@
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
     start();
+    };
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(initPetals, { timeout: 700 });
+    } else {
+      setTimeout(initPetals, 180);
+    }
   }
 </script>

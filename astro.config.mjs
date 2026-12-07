@@ -12,6 +12,9 @@ export default defineConfig({
   output: 'server',
   trailingSlash: 'never',
   compressHTML: true,
+  build: {
+    inlineStylesheets: 'always',
+  },
   prefetch: {
     prefetchAll: false,
     defaultStrategy: 'hover',

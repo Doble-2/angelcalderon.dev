@@ -43,8 +43,11 @@ const srcset = (name: string) => `/hero/${name}-1280.webp 1280w, /hero/${name}-2
     src="/hero/avila-1280.webp"
     srcset={srcset("avila")}
     sizes="100vw"
+    width="1280"
+    height="720"
     alt=""
     decoding="async"
+    fetchpriority="low"
     class="hero-layer hero-sky hero-photo"
   />
 
@@ -65,8 +68,11 @@ const srcset = (name: string) => `/hero/${name}-1280.webp 1280w, /hero/${name}-2
     src="/hero/avila-peak-1280.webp"
     srcset={srcset("avila-peak")}
     sizes="100vw"
+    width="1280"
+    height="720"
     alt=""
     decoding="async"
+    fetchpriority="low"
     class="hero-layer hero-photo"
   />
 
@@ -224,7 +230,10 @@ const srcset = (name: string) => `/hero/${name}-1280.webp 1280w, /hero/${name}-2
     const slow = conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "");
     const probe = document.createElement("canvas");
     const webgl = !!(probe.getContext("webgl2") ?? probe.getContext("webgl"));
-    const fallback = () => hero.classList.add("no-3d");
+    const fallback = () => {
+      hero.classList.add("no-3d");
+      window.dispatchEvent(new CustomEvent("hero:ready"));
+    };
     if (slow || !webgl) {
       fallback();
     } else {
@@ -260,11 +269,14 @@ const srcset = (name: string) => `/hero/${name}-1280.webp 1280w, /hero/${name}-2
 
         scene.renderOnce();
         hero.classList.add("is-3d");
+        window.dispatchEvent(new CustomEvent("hero:ready"));
         sync();
       };
-      start().catch((err) => {
-        console.warn("Ávila 3D no disponible, se muestra la foto:", err);
-        fallback();
+      requestAnimationFrame(() => {
+        start().catch((err) => {
+          console.warn("Ávila 3D no disponible, se muestra la foto:", err);
+          fallback();
+        });
       });
     }
   }
