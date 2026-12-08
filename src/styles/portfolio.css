@@ -112,10 +112,10 @@
 .project-frame {
   height: 100%;
   padding: clamp(0.35rem, 0.7vw, 0.6rem);
-  border-radius: 0.3rem;
-  border: 0.0625rem solid #c5bbe97a;
-  background: #2b2844;
-  box-shadow: 0.25rem 0.3rem 0 #141221, 0.45rem 0.55rem 0 #71669776;
+  border-radius: 0.65rem;
+  border: 1px solid #aaa1df70;
+  background: linear-gradient(165deg, #302d49, #1e1c30);
+  box-shadow: 0 0.6rem 1.25rem -0.5rem #0c0e14;
 }
 
 .project-frame:hover,
@@ -129,7 +129,7 @@
 
 .project-frame__image {
   aspect-ratio: 4 / 3;
-  border-radius: 0.12rem;
+  border-radius: 0.35rem;
   border: 0.0625rem solid #0c0e14;
 }
 
@@ -138,8 +138,14 @@
 }
 
 .project-caption {
-  min-height: 7rem;
-  padding: 0.85rem 0.55rem 0.6rem;
+  padding: 0.7rem 0.7rem 0.65rem;
+}
+
+.project-caption__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .project-caption__title {
@@ -148,13 +154,65 @@
   line-height: 1.04;
 }
 
+.project-caption__description {
+  margin-top: 0.2rem;
+  color: #e1dcec;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.project-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.85rem;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--ink-rule);
+  color: #d2c9df;
+  font-size: 0.75rem;
+}
+
 .project-metrics dd {
   color: var(--ink-amber);
 }
 
 .project-caption__arrow {
-  background: var(--ink-light);
-  color: #25192e;
+  border: 1px solid var(--ink-rule);
+  background: #141424;
+  color: var(--ink-light);
+}
+
+.project-frame:has(.card-link:focus-visible) {
+  outline: 2px solid var(--ink-amber);
+  outline-offset: 3px;
+}
+
+.project-frame:has(.card-link:is(:focus-visible, :active)) .project-caption__arrow {
+  background: var(--ink-amber);
+  color: var(--ink-deep);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-frame,
+  .project-caption__arrow {
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+
+  .project-frame:has(.card-link:focus-visible) .project-caption__arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .project-frame:has(.card-link:active) .project-caption__arrow {
+    transform: scale(0.92);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-frame:hover:not(:has(.card-link:active)) .project-caption__arrow {
+    transform: translate(2px, -2px);
+    background: var(--ink-amber);
+    color: var(--ink-deep);
+  }
 }
 
 .gallery-progress,

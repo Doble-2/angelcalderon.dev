@@ -190,6 +190,25 @@ const websiteJsonLd = {
     <!-- JSON-LD structured data -->
     <script is:inline type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteJsonLd)} />
+    <script is:inline>
+      (() => {
+        try {
+          const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+          if (nav && nav.type === "back_forward") {
+            document.documentElement.classList.add("is-restoring-scroll");
+            window.addEventListener("load", () => {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  if (!document.documentElement.hasAttribute("data-catalog-restoring")) {
+                    document.documentElement.classList.remove("is-restoring-scroll");
+                  }
+                });
+              });
+            }, { once: true });
+          }
+        } catch {}
+      })();
+    </script>
   </head>
   <body class="max-w-screen bg-background text-foreground">
     <!-- Intro de carga: dos cuadros que interactúan y se acomodan para formar el logo -->
@@ -206,11 +225,19 @@ const websiteJsonLd = {
         const el = document.getElementById("d2-loader");
         if (!el) return;
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+        const navType = nav && "type" in nav ? nav.type : "";
+        let seen = false;
+        try {
+          seen = sessionStorage.getItem("d2_loader_seen") === "1";
+        } catch {}
         const internal = document.referrer && document.referrer.startsWith(location.origin);
-        if (reduce || internal) {
+        if (reduce || internal || seen || navType === "back_forward" || navType === "reload") {
+          try { sessionStorage.setItem("d2_loader_seen", "1"); } catch {}
           el.remove();
           return;
         }
+        try { sessionStorage.setItem("d2_loader_seen", "1"); } catch {}
         el.classList.add("is-active");
         let closed = false;
         const finish = () => {

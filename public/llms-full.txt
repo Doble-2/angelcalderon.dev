@@ -83,7 +83,7 @@
 - **Repository:** https://github.com/Doble-2/osint-d2
 - **Documentation:** https://osint-d2.angelcalderon.dev
 - **Role:** Creator & Security Engineer
-- **Year:** 2025
+- **Year:** 2026
 - **Stack:** Python, FastAPI, Typer, Playwright, WeasyPrint, Docker, Ollama
 - **Description:** Give it a username or email: an AI agent scans 20+ platforms, finds new leads, pivots on them on its own, and delivers an evidence-based profile (6 dimensions, 3 of them opt-in because they are sensitive) as a PDF dossier. Open source, Docker-ready, with the AI able to run locally via Ollama. Features 9 agent tools and 547 tests.
 

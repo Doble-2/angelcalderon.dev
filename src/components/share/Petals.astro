@@ -235,8 +235,10 @@
     const fit = (c: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = c.clientWidth, h = c.clientHeight;
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(h * dpr);
+      const width = Math.round(w * dpr);
+      const height = Math.round(h * dpr);
+      if (c.width !== width) c.width = width;
+      if (c.height !== height) c.height = height;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return [w, h];
     };
@@ -244,9 +246,13 @@
     const resize = () => {
       [BW, BH] = fit(back, bctx);
       [W, H] = fit(front, fctx);
-      const area = (W * H) / 1e6; // megapíxeles del viewport
-      backPetals = Array.from({ length: Math.round(9 + area * 7) }, () => spawn(false, true));
-      frontPetals = Array.from({ length: Math.round(4 + area * 4) }, () => spawn(true, true));
+      // Safari cambia el alto al mostrar u ocultar sus barras durante el scroll.
+      // Conserva las posiciones en píxeles para que las flores sigan su trayectoria.
+      if (W > 0 && H > 0 && !frontPetals.length) {
+        const area = (W * H) / 1e6;
+        backPetals = Array.from({ length: Math.round(9 + area * 7) }, () => spawn(false, true));
+        frontPetals = Array.from({ length: Math.round(4 + area * 4) }, () => spawn(true, true));
+      }
     };
 
     // Interacción
@@ -256,6 +262,7 @@
     let lastScroll = window.scrollY;
 
     window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch" || !heroVisible) return;
       const now = performance.now();
       const dt = Math.max(now - pointer.t, 16) / 1000;
       pointer.vx = (e.clientX - pointer.x) / dt;
@@ -272,13 +279,15 @@
     window.addEventListener("scroll", () => {
       const d = window.scrollY - lastScroll;
       lastScroll = window.scrollY;
-      scrollKick += Math.max(-40, Math.min(40, d)) * 0.6;
+      scrollKick = Math.max(-42, Math.min(42, scrollKick + d * 0.42));
     }, { passive: true });
 
     let heroVisible = true;
     const hero = back.closest("section");
     if (hero) {
-      new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; }).observe(hero);
+      new IntersectionObserver(([e]) => {
+        heroVisible = e.intersectionRatio >= 0.16;
+      }, { threshold: 0.16 }).observe(hero);
     }
     // La capa delantera solo acompaña al hero y al cierre (contacto): en medio,
     // sobre capturas y texto, las flores estorban.
@@ -288,6 +297,7 @@
       new IntersectionObserver(([e]) => { contactVisible = e.isIntersecting; }, { rootMargin: "-20% 0px" }).observe(contact);
     }
     let frontAlpha = 0.95;
+    let extraAlpha = 0.95;
 
     const step = (p: Petal, dt: number, t: number, offsetY: number, w: number, h: number, isFront: boolean) => {
       const depth = 0.35 + p.z * 0.9;
@@ -359,15 +369,15 @@
       // Capa delantera: densa en el hero, unas pocas en contacto, ninguna en medio
       fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fctx.clearRect(0, 0, W, H);
-      const active = heroVisible ? frontPetals.length : Math.ceil(frontPetals.length * 0.35);
-      // Se desvanecen al salir del hero en vez de cortarse
-      frontAlpha += ((heroVisible ? 0.95 : contactVisible ? 0.7 : 0) - frontAlpha) * Math.min(dt * 3, 1);
-      if (frontAlpha > 0.01) {
-        for (let i = 0; i < active; i++) {
-          const p = frontPetals[i];
-          step(p, dt, t, 0, W, H, true);
-          draw(fctx, p, frontAlpha);
-        }
+      const contactCount = Math.ceil(frontPetals.length * 0.35);
+      const fade = Math.min(dt * 5, 1);
+      frontAlpha += ((heroVisible ? 0.95 : contactVisible ? 0.7 : 0) - frontAlpha) * fade;
+      extraAlpha += ((heroVisible ? 0.95 : 0) - extraAlpha) * fade;
+      for (const [i, p] of frontPetals.entries()) {
+        const alpha = i < contactCount ? frontAlpha : extraAlpha;
+        if (alpha <= 0.01) continue;
+        step(p, dt, t, 0, W, H, true);
+        draw(fctx, p, alpha);
       }
       // Ráfaga: balística simple con rozamiento y gravedad
       for (const p of burst) {

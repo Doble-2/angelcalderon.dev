@@ -1,0 +1,2286 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import {
+  localize,
+  projects,
+  PROJECT_TOPICS as topics,
+  PROJECT_CATALOG_META as categories,
+  type Topic,
+} from "../../data/projects";
+import { resolveLangFromRequest } from "../../lib/lang";
+
+const lang = resolveLangFromRequest(Astro.request, Astro.url.searchParams.get("lang"));
+const en = lang === "en";
+const homeHref = en ? "/en" : "/";
+Astro.response.headers.set("Vary", "Cookie, Accept-Language");
+
+const languageOptions = new Set(Object.values(categories).flatMap(({ languages }) => languages));
+const broadTags = new Set(["AI", "AI Agents", "Cybersecurity", "Data viz", "Frontend", "IoT", "Vector DB"]);
+const topicLabels = (topic: Topic) => topics[topic];
+
+const entries = [...projects].sort((a, b) => b.order - a.order).map((project) => {
+  const meta = categories[project.slug];
+  const stack = [...new Set([
+    ...(meta?.languages ?? []),
+    ...[...project.tech.primary, ...(project.tech.tools ?? [])]
+      .filter((tag) => !languageOptions.has(tag) && !broadTags.has(tag)),
+  ])];
+  const team = meta?.team ?? [{ name: "Ángel Calderón", github: "Doble-2" }];
+  const event = meta?.event
+    ? { organizer: meta.event.organizer, edition: en && meta.event.editionEn ? meta.event.editionEn : meta.event.edition }
+    : undefined;
+  const searchCorpus = [
+    project.name,
+    project.slug,
+    project.subtitle,
+    project.es?.subtitle,
+    project.description,
+    project.es?.description,
+    project.role,
+    project.es?.role,
+    project.dateStart,
+    ...(project.metrics ?? []).flatMap((m) => [m.label, m.value]),
+    ...(project.es?.metrics ?? []).flatMap((m) => [m.label, m.value]),
+    ...(meta?.topics ?? []).flatMap(topicLabels),
+    event ? `hackathon hackatón ${event.edition} ${event.organizer}` : "",
+    ...stack,
+    ...project.tech.primary,
+    ...(project.tech.tools ?? []),
+    ...team.flatMap((member) => [member.name, member.github ?? ""]),
+    ...(meta?.keywords ?? []),
+    project.links?.demo ?? "",
+    project.links?.repo ?? "",
+    project.links?.docs ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    project: localize(project, lang),
+    team,
+    searchCorpus,
+    topics: meta?.topics ?? [],
+    event,
+    tech: stack,
+    stackPreview: [...new Set([...(meta?.languages ?? []), ...project.tech.primary])].slice(0, 4),
+  };
+});
+
+const sorted = (values: Iterable<string>) => [...new Set(values)].sort((a, b) => a.localeCompare(b, lang));
+const label = (topic: Topic) => topicLabels(topic)[en ? 1 : 0];
+const topicOptions = [...new Set(entries.flatMap((entry) => entry.topics))].sort((a, b) => label(a).localeCompare(label(b), lang));
+const organizers = sorted(entries.flatMap(({ event }) => (event ? [event.organizer] : [])));
+const years = sorted(entries.map(({ project }) => project.dateStart)).reverse();
+const techOptions = sorted(entries.flatMap((entry) => entry.tech).filter((tag) => !languageOptions.has(tag)));
+
+const countTopic = (value: Topic) => entries.filter((entry) => entry.topics.includes(value)).length;
+const countOrganizer = (value: string) => entries.filter((entry) => entry.event?.organizer === value).length;
+const countYear = (value: string) => entries.filter((entry) => entry.project.dateStart === value).length;
+const countTech = (value: string) => entries.filter((entry) => entry.tech.includes(value)).length;
+
+const hackathonCount = entries.filter((entry) => Boolean(entry.event)).length;
+const yearSpan = `${years.at(-1)}–${years[0].slice(2)}`;
+const all = en ? "Any" : "Cualquiera";
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const facets = [
+  {
+    name: "topic",
+    label: en ? "Topic" : "Temática",
+    legend: en ? "Topic" : "Temática",
+    groups: [{ options: topicOptions.map((topic) => ({ value: topic, label: label(topic), count: countTopic(topic) })) }],
+  },
+  {
+    name: "organizer",
+    label: en ? "Hackathon" : "Hackatón",
+    legend: en ? "Hackathon organizer" : "Organizador del hackatón",
+    note: en ? "By organizer" : "Por organizador",
+    groups: [{ options: organizers.map((value) => ({ value, label: value, count: countOrganizer(value) })) }],
+  },
+  {
+    name: "year",
+    label: en ? "Year" : "Año",
+    legend: en ? "Year" : "Año",
+    groups: [{ options: years.map((value) => ({ value, label: value, count: countYear(value) })) }],
+  },
+  {
+    name: "tech",
+    label: "Stack",
+    legend: en ? "Language & technology" : "Lenguaje y tecnología",
+    groups: [
+      { label: en ? "Languages" : "Lenguajes", options: sorted(languageOptions).map((value) => ({ value, label: value, count: countTech(value) })) },
+      { label: en ? "Technologies" : "Tecnologías", options: techOptions.map((value) => ({ value, label: value, count: countTech(value) })) },
+    ],
+  },
+];
+
+const activeChipDefs = [
+  { key: "query", prefix: en ? "Search" : "Búsqueda" },
+  { key: "topic", prefix: en ? "Topic" : "Temática" },
+  { key: "organizer", prefix: en ? "Hackathon" : "Hackatón" },
+  { key: "year", prefix: en ? "Year" : "Año" },
+  { key: "tech", prefix: "Stack" },
+] as const;
+
+const title = en ? "Projects" : "Proyectos";
+const description = en
+  ? "Explore Ángel Calderón’s projects by topic, hackathon and technology."
+  : "Explora los proyectos de Ángel Calderón por temática, hackatón y tecnología.";
+---
+
+<Layout lang={lang} title={`${title} · Ángel Calderón`} description={description}>
+  <section class="portfolio catalog" aria-labelledby="catalog-title" data-catalog data-view="editorial">
+    <header class="catalog-hero container-page">
+      <div class="container-content">
+        <div class="catalog-top">
+          <a class="catalog-back" href={`${homeHref}#proyectos`}>
+            <span aria-hidden="true">←</span> {en ? "Back to featured projects" : "Volver a destacados"}
+          </a>
+          <p class="catalog-coords hidden sm:block" aria-hidden="true">CARACAS · 10°29′N 66°54′W</p>
+        </div>
+
+        <div class="catalog-masthead">
+          <div class="catalog-masthead__main">
+            <p class="catalog-kicker">
+              {en ? `WORKS ARCHIVE · ${years.at(-1)} — ${years[0]}` : `ARCHIVO DE OBRA · ${years.at(-1)} — ${years[0]}`}
+            </p>
+            <h1 id="catalog-title" class="catalog-title font-display uppercase">{title}</h1>
+          </div>
+
+          <div class="catalog-masthead__aside">
+            <p class="catalog-deck text-pretty">
+              {en
+                ? "Autonomous agents, civic data tools, 3D browser apps and hackathon builds shipped from Caracas."
+                : "Agentes autónomos, herramientas de datos cívicos, apps 3D en el navegador y entregas de hackatón construidas desde Caracas."}
+            </p>
+            <dl class="catalog-stats">
+              <div>
+                <dd class="font-display tabular-nums">{entries.length}</dd>
+                <dt>{en ? "Projects" : "Proyectos"}</dt>
+              </div>
+              <div>
+                <dd class="font-display tabular-nums">{hackathonCount}</dd>
+                <dt>{en ? "Hackathons" : "Hackatones"}</dt>
+              </div>
+              <div>
+                <dd class="font-display tabular-nums">{yearSpan}</dd>
+                <dt>{en ? "Span" : "Periodo"}</dt>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container-page catalog-content">
+      <div class="container-content">
+        <div class="catalog-bar">
+          <form data-catalog-filters class="catalog-filters" role="search">
+            <div class="catalog-query-row">
+              <label class="catalog-query">
+                <span class="sr-only">{en ? "Search projects" : "Buscar proyectos"}</span>
+                <svg class="catalog-query__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="5.5" />
+                  <path d="m15 15 4 4" />
+                </svg>
+                <input
+                  name="query"
+                  type="search"
+                  autocomplete="off"
+                  enterkeyhint="search"
+                  placeholder={en ? "Search project, team, stack, year…" : "Buscar proyecto, equipo, stack, año…"}
+                />
+                <button
+                  type="button"
+                  class="catalog-query__clear"
+                  data-clear-query
+                  hidden
+                  aria-label={en ? "Clear search" : "Limpiar búsqueda"}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </label>
+
+              <button
+                type="button"
+                class="catalog-filters-toggle"
+                data-filters-toggle
+                aria-expanded="false"
+                aria-controls="catalog-controls-panel"
+              >
+                <svg class="catalog-filters-toggle__icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="M2 4h12M4 8h8M6 12h4" />
+                </svg>
+                <span>{en ? "Filters" : "Filtros"}</span>
+                <span class="catalog-filters-toggle__badge tabular-nums" data-filters-badge hidden>0</span>
+                <svg class="catalog-filters-toggle__chev" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" />
+                </svg>
+              </button>
+            </div>
+
+            <div id="catalog-controls-panel" class="catalog-controls-wrap" data-filters-panel hidden>
+              <div class="catalog-controls">
+                {facets.map((facet, facetIndex) => (
+                  <details class="catalog-facet" data-facet data-align={facetIndex >= 2 ? "end" : "start"}>
+                    <summary>
+                      <span class="catalog-facet__label">{facet.label}</span>
+                      <span class="catalog-facet__value" data-facet-value hidden></span>
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <path d="m4 6 4 4 4-4" />
+                      </svg>
+                    </summary>
+                    <div class="catalog-options">
+                      {"note" in facet && facet.note && <p class="catalog-options-note">{facet.note}</p>}
+                      <fieldset>
+                        <legend class="sr-only">{facet.legend}</legend>
+                        <label class="catalog-option">
+                          <input type="radio" name={facet.name} value="" class="sr-only" checked />
+                          <span class="catalog-option__mark" aria-hidden="true"></span>
+                          <span class="catalog-option__text">{all}</span>
+                          <span class="catalog-option__count tabular-nums">{entries.length}</span>
+                        </label>
+                        {facet.groups.map((group) => (
+                          <>
+                            {"label" in group && group.label && <p class="catalog-option-group">{group.label}</p>}
+                            {group.options.map((option) => (
+                              <label class="catalog-option">
+                                <input type="radio" name={facet.name} value={option.value} class="sr-only" />
+                                <span class="catalog-option__mark" aria-hidden="true"></span>
+                                <span class="catalog-option__text">{option.label}</span>
+                                <span class="catalog-option__count tabular-nums">{option.count}</span>
+                              </label>
+                            ))}
+                          </>
+                        ))}
+                      </fieldset>
+                    </div>
+                  </details>
+                ))}
+                <button type="reset" class="catalog-reset" hidden>{en ? "Clear filters" : "Limpiar filtros"}</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="catalog-meta-bar">
+          <div class="catalog-meta-left">
+            <p class="catalog-count" data-catalog-count role="status">
+              <span class="catalog-count__num font-display tabular-nums" data-count-num>{entries.length}</span>
+              <span class="catalog-count__label" data-count-label data-singular={en ? "project" : "proyecto"}>{title.toLowerCase()}</span>
+              <span class="catalog-count__of tabular-nums" data-count-of hidden aria-hidden="true">/ {entries.length}</span>
+            </p>
+
+            <div class="catalog-active-chips" data-active-chips hidden>
+              {activeChipDefs.map((chip) => (
+                <button type="button" class="catalog-chip" data-clear-chip={chip.key} data-chip-prefix={chip.prefix} hidden>
+                  <span data-chip-text></span>
+                  <span class="catalog-chip__x" aria-hidden="true">×</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="catalog-view-toggle hidden md:inline-flex" role="group" aria-label={en ? "Layout view" : "Vista del catálogo"}>
+            <button type="button" class="catalog-view-btn" data-view-btn="editorial" aria-pressed="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <rect x="1.5" y="2" width="13" height="5" rx="0.75" />
+                <rect x="1.5" y="9" width="7" height="5" rx="0.75" />
+                <rect x="10.5" y="9" width="4" height="5" rx="0.75" />
+              </svg>
+              <span>Editorial</span>
+            </button>
+            <button type="button" class="catalog-view-btn" data-view-btn="index" aria-pressed="false">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M2 4h12M2 8h12M2 12h12" />
+              </svg>
+              <span>{en ? "Index" : "Índice"}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="catalog-empty" data-catalog-empty hidden>
+          <p class="catalog-empty__title font-display uppercase">{en ? "No projects match those filters" : "Ningún proyecto coincide con esos filtros"}</p>
+          <p class="catalog-empty__text">
+            {en ? "Try removing an active filter or searching by another technology." : "Prueba quitando uno de los filtros activos o buscando por otra tecnología."}
+          </p>
+          <button type="button" class="btn btn-secondary btn-sm mt-5" data-clear-empty>
+            {en ? `Show all ${entries.length} projects` : `Ver los ${entries.length} proyectos`}
+          </button>
+        </div>
+
+        <ul class="catalog-grid">
+          {entries.map(({ project, team, searchCorpus, topics, event, tech, stackPreview }, index) => {
+            const mobileArt = project.cardArt?.mobile ?? project.thumbMobile;
+            const wideArt = project.cardArt?.wide ?? project.thumb ?? project.images[0];
+            return (
+              <li
+                class={`catalog-item ${index >= 2 ? "reveal" : ""}`}
+                data-catalog-project
+                data-slug={project.slug}
+                data-topic={topics.join(" ")}
+                data-topic-text={topics.flatMap(topicLabels).join(" ")}
+                data-organizer={event?.organizer}
+                data-event={event ? `${event.organizer} ${event.edition}` : ""}
+                data-year={project.dateStart}
+                data-tech={JSON.stringify(tech)}
+                data-team={JSON.stringify(team)}
+                data-search={searchCorpus}
+              >
+                <article class="card catalog-plate group">
+                  <a
+                    href={`/projects/${encodeURIComponent(project.slug)}`}
+                    class="card-link absolute inset-0 z-10"
+                    aria-label={`${project.name}: ${project.subtitle}`}
+                  ></a>
+
+                  <div class="plate-header">
+                    <div class="plate-header__left">
+                      <span class="plate-index font-display tabular-nums" aria-hidden="true">{pad(index + 1)}</span>
+                      <span class="plate-topics">{topics.map(label).join(" · ")}</span>
+                    </div>
+                    <time class="plate-year font-display tabular-nums" datetime={project.dateStart}>{project.dateStart}</time>
+                  </div>
+
+                  <div class="plate-media">
+                    <picture>
+                      {mobileArt && <source media="(max-width: 639px)" srcset={mobileArt} />}
+                      <img
+                        src={wideArt}
+                        alt=""
+                        loading={index < 2 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
+                    </picture>
+                  </div>
+
+                  <div class="plate-body">
+                    {index === 0 && (
+                      <p class="plate-eyebrow">
+                        <span aria-hidden="true">◆</span>
+                        <span>{en ? "FEATURED · 01" : "DESTACADO · 01"}</span>
+                      </p>
+                    )}
+
+                    <div class="plate-heading">
+                      <h2 class="plate-title font-display uppercase">{project.name}</h2>
+                      <span class="plate-arrow grid h-10 w-10 shrink-0 place-items-center rounded-full" aria-hidden="true">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M7 17 17 7M8 7h9v9" />
+                        </svg>
+                      </span>
+                    </div>
+
+                    <div class="plate-summary">
+                      <p class="plate-subtitle text-pretty">{project.subtitle}</p>
+                      {index === 0 && <p class="plate-excerpt text-pretty">{project.description}</p>}
+                      {event && (
+                        <p class="plate-event">
+                          <span class="plate-event__dot" aria-hidden="true"></span>
+                          <span>{event.edition}</span>
+                        </p>
+                      )}
+                      <p class="plate-match" data-match-note data-team-prefix={en ? "Team" : "Equipo"} hidden></p>
+                    </div>
+
+                    <div class="plate-footer">
+                      {project.metrics?.length ? (
+                        <dl class="plate-metrics">
+                          {project.metrics.slice(0, 2).map((metric) => (
+                            <div class="flex items-baseline gap-1.5">
+                              <dt>{metric.label}</dt>
+                              <dd class="order-first font-semibold tabular-nums">{metric.value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : null}
+                      <p class="plate-stack">{stackPreview.join(" · ")}</p>
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+
+        <aside class="catalog-closing" aria-label={en ? "Contact" : "Contacto"}>
+          <div class="catalog-closing__copy">
+            <p class="catalog-closing__kicker">
+              <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px] shadow-emerald-400/70" aria-hidden="true"></span>
+              <span>{en ? "AVAILABLE FOR REMOTE WORK · CARACAS, UTC−4" : "DISPONIBLE EN REMOTO · CARACAS, UTC−4"}</span>
+            </p>
+            <h2 class="catalog-closing__title font-display uppercase">
+              {en ? "Building something new?" : "¿Construimos algo juntos?"}
+            </h2>
+          </div>
+          <div class="catalog-closing__actions">
+            <a class="btn btn-primary h-12 px-6 text-base" href={`${homeHref}#contacto`}>
+              {en ? "Let's talk" : "Hablemos"} <span aria-hidden="true">→</span>
+            </a>
+            <a class="btn btn-secondary h-12 px-6 text-base" href={homeHref}>
+              {en ? "Back home" : "Ir al inicio"}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+<script is:inline>
+  (() => {
+    const norm = (t) =>
+      String(t || "")
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "")
+        .toLowerCase();
+
+    const collapse = (t) => norm(t).replace(/[^a-z0-9]/g, "");
+
+    const ALIASES = {
+      js: ["javascript"],
+      ts: ["typescript"],
+      py: ["python"],
+      ia: ["ai", "inteligencia artificial", "artificial intelligence", "llm", "rag", "openai", "deepseek"],
+      ai: ["ia", "inteligencia artificial", "artificial intelligence", "llm", "rag", "openai", "deepseek", "ollama"],
+      ml: ["ai", "ia", "llm", "rag"],
+      rn: ["react native"],
+      movil: ["mobile", "movil", "android", "ios", "flutter", "react native"],
+      mobile: ["movil", "mobile", "android", "ios", "flutter", "react native"],
+      cel: ["mobile", "movil", "android", "ios"],
+      telefono: ["mobile", "movil", "android", "ios"],
+      phone: ["mobile", "movil", "android", "ios"],
+      crypto: ["solana", "web3", "blockchain", "crypto", "cripto", "usdc", "devnet"],
+      cripto: ["solana", "web3", "blockchain", "crypto", "cripto", "usdc", "devnet"],
+      web3: ["solana", "blockchain", "crypto", "cripto", "devnet", "rust"],
+      blockchain: ["solana", "web3", "crypto", "cripto", "devnet", "rust"],
+      bd: ["postgresql", "supabase", "redis", "vector db", "firebase"],
+      db: ["postgresql", "supabase", "redis", "vector db", "firebase"],
+      database: ["postgresql", "supabase", "redis", "vector db", "firebase"],
+      sql: ["postgresql", "supabase"],
+      backend: ["fastapi", "node.js", "express", "python", "rust", "supabase", "postgresql"],
+      back: ["fastapi", "node.js", "express", "python", "rust", "supabase", "postgresql"],
+      api: ["fastapi", "express", "node.js", "rest", "mcp", "whatsapp", "deepseek"],
+      frontend: ["react", "next.js", "astro", "tailwind", "three.js", "flutter", "vite"],
+      front: ["react", "next.js", "astro", "tailwind", "three.js", "flutter", "vite"],
+      ui: ["react", "next.js", "astro", "tailwind", "flutter", "tui"],
+      oss: ["open source"],
+      opensource: ["open source"],
+      seguridad: ["ciberseguridad", "cybersecurity", "osint", "security", "seguridad", "iot"],
+      security: ["ciberseguridad", "cybersecurity", "osint", "security", "seguridad", "iot"],
+      cyber: ["ciberseguridad", "cybersecurity", "osint"],
+      ciber: ["ciberseguridad", "cybersecurity", "osint"],
+      salud: ["salud", "health", "dental", "odontologia", "medtech", "genetica"],
+      health: ["salud", "health", "dental", "odontologia", "medtech", "genetica"],
+      medico: ["salud", "health", "dental", "odontologia", "medtech"],
+      dental: ["odontologia", "odontologo", "odontograma", "ceflow", "3d"],
+      dinero: ["finanzas", "finance", "fintech", "ahorro", "gastos", "ingreso"],
+      plata: ["finanzas", "finance", "fintech", "ahorro", "gastos", "ingreso"],
+      money: ["finanzas", "finance", "fintech", "ahorro", "gastos", "ingreso"],
+      fintech: ["finanzas", "finance", "ahorro", "belo", "solana", "encovi"],
+      terminal: ["cli", "tui", "terminal", "linux", "hyprland"],
+      consola: ["cli", "tui", "terminal", "linux"],
+      solo: ["individual", "solo", "creador", "creator"],
+      individual: ["individual", "solo", "creador", "creator"],
+      equipo: ["equipo", "team"],
+      team: ["equipo", "team"],
+      colab: ["equipo", "team"],
+      colaboracion: ["equipo", "team"],
+      hackaton: ["hackathon", "hackaton", "platanus", "dev3pack", "30x", "codicon"],
+      hackathon: ["hackathon", "hackaton", "platanus", "dev3pack", "30x", "codicon"],
+    };
+
+    const CONNECTORS = new Set(["y", "and", "con", "with", "de", "del", "la", "el", "en", "in", "for", "para", "por", "by", "the", "of"]);
+
+    const editDistWithin = (a, b, maxDist) => {
+      if (a === b) return true;
+      const la = a.length;
+      const lb = b.length;
+      if (Math.abs(la - lb) > maxDist) return false;
+      let prev = Array.from({ length: lb + 1 }, (_, j) => j);
+      let prev2 = null;
+      for (let i = 1; i <= la; i++) {
+        const curr = [i];
+        let rowMin = i;
+        for (let j = 1; j <= lb; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          let val = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+          if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            val = Math.min(val, prev2[j - 2] + 1);
+          }
+          curr[j] = val;
+          if (val < rowMin) rowMin = val;
+        }
+        if (rowMin > maxDist && i > 1) {
+          // Allow transposition recovery check only when needed; safe early exit if clearly past budget
+          let minPossible = rowMin;
+          if (minPossible > maxDist + 1) return false;
+        }
+        prev2 = prev;
+        prev = curr;
+      }
+      return prev[lb] <= maxDist;
+    };
+
+    const prepareCard = (el) => {
+      const rawSearch = el.getAttribute("data-search") || "";
+      const searchNorm = norm(rawSearch);
+      const searchCollapsed = collapse(rawSearch);
+      const tokens = [...new Set(searchNorm.split(/[^a-z0-9]+/).filter((w) => w.length >= 3))];
+      let team = [];
+      try {
+        team = JSON.parse(el.getAttribute("data-team") || "[]");
+      } catch {}
+      const teamPrepared = team.map((m) => ({
+        name: m.name || "",
+        github: m.github || "",
+        normText: norm(`${m.name || ""} ${m.github || ""}`),
+        collapsed: collapse(`${m.name || ""}${m.github || ""}`),
+        tokens: norm(`${m.name || ""} ${m.github || ""}`).split(/[^a-z0-9]+/).filter((w) => w.length >= 3),
+      }));
+      let techList = [];
+      try {
+        techList = JSON.parse(el.getAttribute("data-tech") || "[]");
+      } catch {}
+      return {
+        el,
+        searchNorm,
+        searchCollapsed,
+        tokens,
+        topics: (el.getAttribute("data-topic") || "").split(" ").filter(Boolean),
+        topicNorm: norm(el.getAttribute("data-topic-text") || ""),
+        organizer: el.getAttribute("data-organizer") || "",
+        eventNorm: norm(el.getAttribute("data-event") || ""),
+        year: el.getAttribute("data-year") || "",
+        techList,
+        techNorm: norm(techList.join(" ")),
+        teamPrepared,
+        matchEl: el.querySelector("[data-match-note]"),
+      };
+    };
+
+    const tokenMatchesPool = (token, normText, collapsedText, tokenList) => {
+      if (!token) return true;
+      if (normText.includes(token)) return true;
+      const tc = collapse(token);
+      if (tc && collapsedText.includes(tc)) return true;
+      const alts = ALIASES[token] || (tc ? ALIASES[tc] : undefined);
+      if (alts) {
+        for (const alt of alts) {
+          const an = norm(alt);
+          if (normText.includes(an) || collapsedText.includes(collapse(an))) return true;
+        }
+      }
+      if (token.length >= 4 && !/^\d+$/.test(token) && tokenList.length) {
+        const budget = token.length >= 9 ? 2 : 1;
+        for (const cand of tokenList) {
+          if (/^\d+$/.test(cand)) continue;
+          if (Math.abs(cand.length - token.length) > budget) continue;
+          if (cand[0] === token[0] || cand.slice(-2) === token.slice(-2) || token.length >= 5) {
+            if (editDistWithin(token, cand, budget)) return true;
+          }
+        }
+      }
+      return false;
+    };
+
+    const tokenizeQuery = (rawQuery) => {
+      const parts = norm(rawQuery)
+        .split(/[\s,|]+/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const meaningful = parts.filter((p) => !CONNECTORS.has(p));
+      return meaningful.length ? meaningful : parts;
+    };
+
+    const matchCard = (card, state) => {
+      if (state.topic && !card.topics.includes(state.topic)) return { ok: false, teamMatch: null };
+      if (state.organizer && card.organizer !== state.organizer) return { ok: false, teamMatch: null };
+      if (state.year && card.year !== state.year) return { ok: false, teamMatch: null };
+      if (state.tech && !card.techList.includes(state.tech)) return { ok: false, teamMatch: null };
+
+      const terms = state.terms;
+      if (!terms.length) return { ok: true, teamMatch: null };
+
+      let matchedTeam = null;
+      for (const rawTerm of terms) {
+        const colonIdx = rawTerm.indexOf(":");
+        if (colonIdx > 0 && colonIdx < rawTerm.length - 1) {
+          const prefix = rawTerm.slice(0, colonIdx);
+          const val = rawTerm.slice(colonIdx + 1);
+          if (["team", "equipo", "autor", "miembro"].includes(prefix)) {
+            const hit = card.teamPrepared.find((m) => tokenMatchesPool(val, m.normText, m.collapsed, m.tokens));
+            if (!hit) return { ok: false, teamMatch: null };
+            matchedTeam = matchedTeam || hit;
+            continue;
+          }
+          if (["tech", "stack", "lang", "lenguaje"].includes(prefix)) {
+            if (!tokenMatchesPool(val, card.techNorm, collapse(card.techNorm), card.tokens)) return { ok: false, teamMatch: null };
+            continue;
+          }
+          if (["year", "ano"].includes(prefix)) {
+            if (!card.year.includes(val)) return { ok: false, teamMatch: null };
+            continue;
+          }
+          if (["topic", "tema", "tematica"].includes(prefix)) {
+            if (!tokenMatchesPool(val, card.topicNorm, collapse(card.topicNorm), card.tokens)) return { ok: false, teamMatch: null };
+            continue;
+          }
+          if (["event", "evento", "hackaton", "hackathon"].includes(prefix)) {
+            if (!tokenMatchesPool(val, card.eventNorm, collapse(card.eventNorm), card.tokens)) return { ok: false, teamMatch: null };
+            continue;
+          }
+        }
+
+        if (!tokenMatchesPool(rawTerm, card.searchNorm, card.searchCollapsed, card.tokens)) {
+          return { ok: false, teamMatch: null };
+        }
+
+        if (!matchedTeam && rawTerm.length >= 3) {
+          const hit = card.teamPrepared.find((m) => {
+            const isAngel = m.github.toLowerCase() === "doble-2";
+            if (isAngel && card.teamPrepared.length === 1 && !["angel", "calderon", "doble"].some((k) => rawTerm.includes(k))) {
+              return false;
+            }
+            return tokenMatchesPool(rawTerm, m.normText, m.collapsed, m.tokens);
+          });
+          if (hit) matchedTeam = hit;
+        }
+      }
+
+      return { ok: true, teamMatch: matchedTeam };
+    };
+
+    const applyMatchNote = (card, teamMatch) => {
+      if (!card.matchEl) return;
+      if (teamMatch && teamMatch.name) {
+        const prefix = card.matchEl.getAttribute("data-team-prefix") || "Equipo";
+        card.matchEl.textContent = teamMatch.github
+          ? `${prefix}: ${teamMatch.name} (@${teamMatch.github})`
+          : `${prefix}: ${teamMatch.name}`;
+        card.matchEl.hidden = false;
+      } else {
+        card.matchEl.textContent = "";
+        card.matchEl.hidden = true;
+      }
+    };
+
+    window.__catalogEngine = { prepareCard, tokenizeQuery, matchCard, applyMatchNote };
+
+    const STORAGE_KEY = "catalog:return:v1";
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        document.documentElement.classList.remove("is-restoring-scroll");
+        document.documentElement.removeAttribute("data-catalog-restoring");
+        try {
+          if ("scrollRestoration" in history) history.scrollRestoration = "auto";
+        } catch {}
+      }
+    });
+
+    const catalog = document.querySelector("[data-catalog]");
+    if (!catalog) return;
+
+    const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    const navType = nav && "type" in nav ? nav.type : "";
+    let isProjectReferrer = false;
+    if (document.referrer) {
+      try {
+        const ref = new URL(document.referrer);
+        isProjectReferrer = ref.origin === location.origin && ref.pathname.startsWith("/projects/");
+      } catch {}
+    }
+
+    if (navType !== "back_forward" && !isProjectReferrer) {
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      return;
+    }
+
+    let saved = null;
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch {}
+
+    if (!saved || typeof saved.y !== "number" || Date.now() - Number(saved.ts || 0) >= 30 * 60 * 1000) {
+      try {
+        sessionStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      return;
+    }
+
+    document.documentElement.classList.add("is-restoring-scroll");
+    document.documentElement.setAttribute("data-catalog-restoring", "1");
+    catalog.setAttribute("data-no-reveal", "");
+
+    try {
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    } catch {}
+
+    if (saved.view === "editorial" || saved.view === "index") {
+      catalog.setAttribute("data-view", saved.view);
+      document.querySelectorAll("[data-view-btn]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-view-btn") === saved.view));
+      });
+    }
+
+    const filters = document.querySelector("[data-catalog-filters]");
+    if (filters) {
+      const queryInput = filters.querySelector('input[type="search"]');
+      const clearQueryBtn = filters.querySelector("[data-clear-query]");
+      const filtersToggle = filters.querySelector("[data-filters-toggle]");
+      const filtersPanel = filters.querySelector("[data-filters-panel]");
+      const filtersOpen = Boolean(saved.filtersOpen);
+
+      if (filtersPanel && filtersToggle) {
+        filtersPanel.hidden = !filtersOpen;
+        filtersToggle.setAttribute("aria-expanded", String(filtersOpen));
+        catalog.toggleAttribute("data-filters-open", filtersOpen);
+      }
+
+      if (queryInput && typeof saved.query === "string") {
+        queryInput.value = saved.query;
+      }
+      if (clearQueryBtn) {
+        clearQueryBtn.hidden = !(typeof saved.query === "string" && saved.query.trim().length > 0);
+      }
+
+      for (const name of ["topic", "organizer", "year", "tech"]) {
+        const val = typeof saved[name] === "string" ? saved[name] : "";
+        const radios = filters.querySelectorAll(`input[name="${name}"]`);
+        radios.forEach((radio) => {
+          radio.checked = radio.value === val;
+        });
+      }
+
+      const rawQuery = typeof saved.query === "string" ? saved.query.trim() : "";
+      const terms = tokenizeQuery(rawQuery);
+      const topic = typeof saved.topic === "string" ? saved.topic : "";
+      const organizer = typeof saved.organizer === "string" ? saved.organizer : "";
+      const year = typeof saved.year === "string" ? saved.year : "";
+      const tech = typeof saved.tech === "string" ? saved.tech : "";
+      const filtering = Boolean(terms.length || topic || organizer || year || tech);
+
+      if (filtering) {
+        let shown = 0;
+        document.querySelectorAll("[data-catalog-project]").forEach((el) => {
+          const card = prepareCard(el);
+          const res = matchCard(card, { terms, topic, organizer, year, tech });
+          el.hidden = !res.ok;
+          applyMatchNote(card, res.ok ? res.teamMatch : null);
+          if (res.ok) shown++;
+        });
+        catalog.toggleAttribute("data-filtered", filtering);
+        catalog.setAttribute("data-shown", String(shown));
+      }
+    }
+
+    let userInteracted = false;
+    let cleanedUp = false;
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const onInteract = (e) => {
+      if (e.type === "keydown") {
+        const keys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", " ", "Home", "End"];
+        if (!keys.includes(e.key)) return;
+      }
+      userInteracted = true;
+      finish();
+    };
+    const attachInteract = () => events.forEach((ev) => window.addEventListener(ev, onInteract, { passive: true }));
+    const detachInteract = () => events.forEach((ev) => window.removeEventListener(ev, onInteract));
+
+    function finish() {
+      if (cleanedUp) return;
+      cleanedUp = true;
+      document.documentElement.classList.remove("is-restoring-scroll");
+      document.documentElement.removeAttribute("data-catalog-restoring");
+      try {
+        if ("scrollRestoration" in history) history.scrollRestoration = "auto";
+      } catch {}
+      detachInteract();
+    }
+
+    const snap = () => {
+      if (userInteracted) return;
+      window.scrollTo({ top: saved.y, behavior: "instant" });
+    };
+
+    attachInteract();
+    snap();
+    requestAnimationFrame(snap);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", snap, { once: true });
+    }
+    document.fonts?.ready?.then?.(snap);
+    document.fonts?.addEventListener?.("loadingdone", snap);
+    window.addEventListener(
+      "load",
+      () => {
+        snap();
+        requestAnimationFrame(() => {
+          snap();
+          requestAnimationFrame(finish);
+        });
+      },
+      { once: true }
+    );
+    setTimeout(finish, 1500);
+  })();
+</script>
+</Layout>
+
+<style>
+  .catalog-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(6.5rem, 11vw, 8.25rem) clamp(2rem, 4.5vw, 3.25rem);
+  }
+
+  .catalog-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    background: url("/hero/avila-illustrated.webp") 12% 56% / max(210%, 62rem) auto no-repeat;
+    pointer-events: none;
+  }
+
+  .catalog-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #0c0e14eb 0%, #0c0e148f 24%, #0c0e1433 58%, var(--ink-deep) 100%),
+      linear-gradient(90deg, #0c0e14e6 0%, #0c0e1482 48%, #0c0e1433 100%),
+      var(--ink-dots) 0 0 / 0.34rem 0.34rem;
+    pointer-events: none;
+  }
+
+  .catalog-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .catalog-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    color: var(--ink-light);
+    font-size: 0.875rem;
+    letter-spacing: 0.01em;
+    transition: color 160ms ease;
+  }
+
+  .catalog-back span {
+    color: var(--ink-amber);
+    transition: transform 160ms ease;
+  }
+
+  .catalog-back:is(:hover, :focus-visible) {
+    color: #fff;
+  }
+
+  .catalog-back:is(:hover, :focus-visible) span {
+    transform: translateX(-3px);
+  }
+
+  .catalog-coords {
+    color: #d2c9dfb8;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .catalog-masthead {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    margin-top: clamp(0.85rem, 2.5vw, 1.5rem);
+  }
+
+  .catalog-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--ink-amber);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .catalog-kicker::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: var(--ink-amber);
+    flex: none;
+  }
+
+  .catalog-title {
+    margin-top: 0.55rem;
+    color: var(--ink-light);
+    font-size: clamp(3.6rem, 12.2vw, 10.2rem);
+    line-height: 0.86;
+    letter-spacing: -0.018em;
+    text-shadow: 0.22rem 0.24rem 0 #1c1431;
+  }
+
+  .catalog-masthead__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .catalog-deck {
+    color: #e4dff0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    max-width: 34ch;
+  }
+
+  .catalog-stats {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-content: start;
+    border-top: 1px solid var(--ink-rule);
+    padding-top: 0.85rem;
+    gap: 0.75rem clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  .catalog-stats > div {
+    min-width: 0;
+  }
+
+  .catalog-stats dd {
+    color: var(--ink-amber);
+    font-size: clamp(1.5rem, 3.1vw, 2.2rem);
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+
+  .catalog-stats dt {
+    margin-top: 0.3rem;
+    color: #c8bfe0;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .catalog-content {
+    padding-block: 0 clamp(4rem, 9vw, 7.5rem);
+  }
+
+  .catalog-bar {
+    position: relative;
+    z-index: 30;
+    border-bottom: 1px solid var(--ink-rule);
+    padding-block: 0.9rem 1rem;
+  }
+
+  .catalog-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, var(--ink-amber) 2.5rem, var(--ink-rule) 2.5rem, transparent 92%);
+    pointer-events: none;
+  }
+
+  .catalog-filters:not([hidden]) {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .catalog-query-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .catalog-query {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #aaa1df55;
+    transition: border-color 180ms ease;
+  }
+
+  .catalog-query:focus-within {
+    border-bottom-color: var(--ink-amber);
+  }
+
+  .catalog-query__icon {
+    position: absolute;
+    left: 0.15rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    color: var(--ink-amber);
+    pointer-events: none;
+  }
+
+  .catalog-query input {
+    width: 100%;
+    min-width: 0;
+    min-height: 3.1rem;
+    padding: 0.5rem 2.25rem 0.5rem 2rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-light);
+    font-size: 1rem;
+    color-scheme: dark;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .catalog-query input::-webkit-search-cancel-button,
+  .catalog-query input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .catalog-query input::placeholder {
+    color: #b7add499;
+  }
+
+  .catalog-query input:focus {
+    outline: none;
+  }
+
+  .catalog-query__clear:not([hidden]) {
+    position: absolute;
+    right: 0.1rem;
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    color: #cfc6e4;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+
+  .catalog-query__clear:hover {
+    color: var(--ink-amber);
+    background: #27223d99;
+  }
+
+  .catalog-filters-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #aaa1df38;
+    border-radius: 0.22rem;
+    background: #141323b8;
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+  }
+
+  .catalog-filters-toggle:hover {
+    border-color: #aaa1df75;
+    background: #1b1930;
+  }
+
+  .catalog-filters-toggle[aria-expanded="true"],
+  .catalog-filters-toggle[data-has-active] {
+    border-color: var(--ink-amber);
+    background: linear-gradient(135deg, #2b1830d6, #19172be8);
+  }
+
+  .catalog-filters-toggle__icon {
+    color: var(--ink-amber);
+    flex: none;
+  }
+
+  .catalog-filters-toggle__badge:not([hidden]) {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding-inline: 0.3rem;
+    border-radius: 999px;
+    background: var(--ink-amber);
+    color: var(--ink-deep);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .catalog-filters-toggle__chev {
+    color: #c8bfe0;
+    flex: none;
+    transition: transform 180ms ease, color 180ms ease;
+  }
+
+  .catalog-filters-toggle[aria-expanded="true"] .catalog-filters-toggle__chev {
+    transform: rotate(180deg);
+    color: var(--ink-amber);
+  }
+
+  .catalog-controls-wrap:not([hidden]) {
+    display: block;
+    padding-top: 0.25rem;
+  }
+
+  .catalog-controls {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .catalog-facet {
+    position: static;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .catalog-facet summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.72rem;
+    border: 1px solid #aaa1df38;
+    border-radius: 0.2rem;
+    background: #141323b8;
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    list-style: none;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .catalog-facet summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .catalog-facet__label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    color: #d7cee8;
+  }
+
+  .catalog-facet__value {
+    color: var(--ink-amber);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .catalog-facet summary svg {
+    flex: none;
+    color: #c8bfe0;
+    transition: transform 180ms ease;
+  }
+
+  .catalog-facet[open] summary svg {
+    transform: rotate(180deg);
+    color: var(--ink-amber);
+  }
+
+  .catalog-facet summary:hover {
+    border-color: #aaa1df75;
+    background: #1b1930;
+  }
+
+  .catalog-facet[data-selected] summary,
+  .catalog-facet[open] summary {
+    border-color: var(--ink-amber);
+    background: linear-gradient(135deg, #2b1830d6, #19172be8);
+  }
+
+  .catalog-options {
+    position: absolute;
+    z-index: 40;
+    top: calc(100% + 0.45rem);
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: min(21rem, 54vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.45rem;
+    border: 1px solid #aaa1df66;
+    border-radius: 0.35rem;
+    background: #141324;
+    box-shadow: 0.35rem 0.38rem 0 #090814, 0 1.25rem 2.75rem #05050dc4;
+  }
+
+  .catalog-options-note {
+    padding: 0.35rem 0.6rem 0.5rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--ink-rule);
+    color: #c6bce0;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .catalog-option-group {
+    padding: 0.65rem 0.6rem 0.25rem;
+    color: var(--ink-amber);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .catalog-option {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.65rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.22rem;
+    color: var(--ink-light);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+
+  .catalog-option__mark {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid #aaa1df75;
+    border-radius: 1px;
+    flex: none;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+  }
+
+  .catalog-option__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .catalog-option__count {
+    color: #9e93bd;
+    font-size: 0.75rem;
+  }
+
+  .catalog-option:hover {
+    background: #27223d;
+  }
+
+  .catalog-option:has(:checked) {
+    background: #33233b;
+  }
+
+  .catalog-option:has(:checked) .catalog-option__mark {
+    background: var(--ink-amber);
+    border-color: var(--ink-amber);
+    transform: rotate(45deg);
+  }
+
+  .catalog-option:has(:checked) .catalog-option__count {
+    color: var(--ink-amber);
+  }
+
+  .catalog-option:has(:focus-visible) {
+    outline: 2px solid var(--ink-amber);
+    outline-offset: -2px;
+  }
+
+  .catalog-reset {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    color: var(--ink-amber);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .catalog-filters :is(summary, button):focus-visible,
+  .catalog-meta-bar button:focus-visible,
+  .catalog-empty button:focus-visible {
+    outline: 2px solid var(--ink-amber);
+    outline-offset: 2px;
+  }
+
+  .catalog-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block: 1.25rem clamp(1.5rem, 3.8vw, 2.5rem);
+  }
+
+  .catalog-meta-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    min-width: 0;
+  }
+
+  .catalog-count {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .catalog-count__num {
+    color: var(--ink-amber);
+    font-size: 1.65rem;
+    line-height: 1;
+  }
+
+  .catalog-count__of {
+    color: #9f94bd;
+    font-size: 0.75rem;
+  }
+
+  .catalog-active-chips:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .catalog-chip:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    padding: 0.22rem 0.65rem;
+    border: 1px solid #f3bb8660;
+    border-radius: 999px;
+    background: #2b1b2b90;
+    color: var(--ink-light);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .catalog-chip:hover {
+    border-color: var(--ink-amber);
+    background: #3d2238;
+  }
+
+  .catalog-chip__x {
+    color: var(--ink-amber);
+    font-size: 0.9rem;
+    line-height: 1;
+  }
+
+  .catalog-view-toggle {
+    border: 1px solid var(--ink-rule);
+    border-radius: 0.25rem;
+    padding: 0.2rem;
+    background: #131222;
+    gap: 0.2rem;
+  }
+
+  .catalog-view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.15rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 0.15rem;
+    color: #bfb5da;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .catalog-view-btn[aria-pressed="true"] {
+    background: var(--ink-amber);
+    color: var(--ink-deep);
+  }
+
+  .catalog-empty:not([hidden]) {
+    margin-block: 1.5rem 3rem;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border: 1px solid var(--ink-rule);
+    border-radius: 0.35rem;
+    background: linear-gradient(155deg, #1a182d, #11101d);
+    box-shadow: 0.32rem 0.35rem 0 #1b1730;
+  }
+
+  .catalog-empty__title {
+    color: var(--ink-light);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    line-height: 0.95;
+  }
+
+  .catalog-empty__text {
+    margin-top: 0.6rem;
+    color: #d0c7e4;
+    font-size: 0.9375rem;
+    max-width: 44ch;
+  }
+
+  .catalog-grid {
+    display: grid;
+    align-items: start;
+    gap: clamp(2.25rem, 5vw, 4.25rem) clamp(1.25rem, 3vw, 2.5rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-item {
+    min-width: 0;
+  }
+
+  .catalog[data-filtered] .catalog-item,
+  .catalog[data-view="index"] .catalog-item {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .catalog-plate {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.35rem;
+    background: transparent;
+    box-shadow: none;
+    height: auto;
+  }
+
+  .catalog-plate::before {
+    display: none;
+  }
+
+  .catalog-plate:has(.card-link:focus-visible) {
+    outline: 2px solid var(--ink-amber);
+    outline-offset: 6px;
+  }
+
+  .plate-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid transparent;
+    background-image: linear-gradient(90deg, var(--ink-amber) 1.75rem, var(--ink-rule) 1.75rem);
+    background-position: 0 0;
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+  }
+
+  .plate-header__left {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .plate-index {
+    color: var(--ink-amber);
+    font-size: 0.95rem;
+    line-height: 1;
+    flex: none;
+  }
+
+  .plate-topics {
+    color: #d2c9df;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .plate-year {
+    color: var(--ink-amber);
+    font-size: 1.05rem;
+    line-height: 1;
+    flex: none;
+  }
+
+  .plate-media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.3rem;
+    border: 1px solid #aaa1df42;
+    background: #11101d;
+    box-shadow: 0.32rem 0.35rem 0 #1b1730;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .plate-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(12 14 20 / 0.16);
+    pointer-events: none;
+  }
+
+  .plate-media picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .plate-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .catalog-plate:hover .plate-media,
+  .catalog-plate:has(.card-link:focus-visible) .plate-media {
+    border-color: var(--ink-amber);
+    box-shadow: 0.42rem 0.46rem 0 #34213d;
+  }
+
+  .catalog-plate:hover .plate-media img {
+    transform: scale(1.035);
+  }
+
+  .plate-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-top: 0.15rem;
+  }
+
+  .plate-eyebrow {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ink-amber);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .plate-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .plate-title {
+    color: var(--ink-light);
+    font-size: clamp(1.8rem, 4.2vw, 2.85rem);
+    line-height: 0.98;
+    letter-spacing: -0.012em;
+  }
+
+  .plate-arrow {
+    border: 1px solid var(--ink-rule);
+    background: #141424;
+    color: var(--ink-light);
+    transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+
+  .catalog-plate:hover:not(:has(.card-link:active)) .plate-arrow,
+  .catalog-plate:has(.card-link:focus-visible) .plate-arrow {
+    transform: translate(2px, -2px);
+    background: var(--ink-amber);
+    border-color: var(--ink-amber);
+    color: var(--ink-deep);
+  }
+
+  .catalog-plate:has(.card-link:active) .plate-arrow {
+    transform: scale(0.92);
+    background: var(--ink-amber);
+    color: var(--ink-deep);
+  }
+
+  .plate-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .plate-subtitle {
+    color: #e4dff0;
+    font-size: 0.9375rem;
+    line-height: 1.48;
+  }
+
+  .plate-excerpt {
+    display: none;
+    color: #cfc6e4;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .plate-event {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    align-self: flex-start;
+    margin-top: 0.15rem;
+    padding: 0.22rem 0.55rem;
+    border: 1px solid #f3bb8652;
+    border-radius: 0.2rem;
+    background: #27182d99;
+    color: var(--ink-amber);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+  }
+
+  .plate-event__dot {
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 999px;
+    background: var(--ink-amber);
+    flex: none;
+  }
+
+  .plate-match:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
+    margin-top: 0.15rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid #aaa1df4d;
+    border-radius: 0.2rem;
+    background: #1a1830cc;
+    color: #e4dff0;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+  }
+
+  .plate-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.45rem 1rem;
+    margin-top: 0.35rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--ink-rule);
+  }
+
+  .plate-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    color: #cfc6e4;
+    font-size: 0.75rem;
+  }
+
+  .plate-metrics dd {
+    color: var(--ink-amber);
+  }
+
+  .plate-stack {
+    color: #a99ec8;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .catalog-closing {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: clamp(4rem, 9vw, 6.5rem);
+    padding-top: clamp(2rem, 4.5vw, 3rem);
+    background-image: linear-gradient(90deg, var(--ink-amber) 2.5rem, var(--ink-rule) 2.5rem, transparent 88%);
+    background-position: 0 0;
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+  }
+
+  .catalog-closing__kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #d2c9df;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .catalog-closing__title {
+    margin-top: 0.55rem;
+    color: var(--ink-light);
+    font-size: clamp(2.4rem, 6vw, 4.75rem);
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+  }
+
+  .catalog-closing__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .plate-media {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .catalog-hero::before {
+      background-position: 8% 54%;
+      background-size: 145% auto;
+    }
+
+    .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catalog[data-view="editorial"][data-filtered][data-shown="1"] .catalog-grid {
+      grid-template-columns: minmax(0, 48rem);
+    }
+
+    .catalog[data-view="editorial"][data-filtered][data-shown="2"] .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Index / Dossier List View (>= 768px) */
+    .catalog[data-view="index"] .catalog-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      border-bottom: 1px solid var(--ink-rule);
+    }
+
+    .catalog[data-view="index"] .catalog-plate {
+      grid-template-columns: 2.75rem 5.5rem minmax(0, 1.45fr) minmax(0, 1fr) 3.25rem 2.75rem;
+      grid-template-rows: auto auto;
+      column-gap: 1.15rem;
+      row-gap: 0.25rem;
+      align-items: center;
+      padding: 1rem 0.65rem;
+      border-top: 1px solid var(--ink-rule);
+      border-radius: 0;
+      transition: background-color 150ms ease;
+    }
+
+    .catalog[data-view="index"] .catalog-plate:hover,
+    .catalog[data-view="index"] .catalog-plate:has(.card-link:focus-visible) {
+      background: #1b193088;
+    }
+
+    .catalog[data-view="index"] .plate-header,
+    .catalog[data-view="index"] .plate-header__left,
+    .catalog[data-view="index"] .plate-body,
+    .catalog[data-view="index"] .plate-heading {
+      display: contents;
+    }
+
+    .catalog[data-view="index"] .plate-index {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      align-self: center;
+      font-size: 1.2rem;
+    }
+
+    .catalog[data-view="index"] .plate-media {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      width: 5.5rem;
+      height: 3.15rem;
+      aspect-ratio: auto;
+      box-shadow: none;
+    }
+
+    .catalog[data-view="index"] .plate-title {
+      grid-column: 3;
+      grid-row: 1;
+      align-self: end;
+      font-size: 1.55rem;
+      line-height: 1;
+    }
+
+    .catalog[data-view="index"] .plate-summary {
+      grid-column: 3;
+      grid-row: 2;
+      align-self: start;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.65rem;
+    }
+
+    .catalog[data-view="index"] .plate-subtitle {
+      font-size: 0.875rem;
+    }
+
+    .catalog[data-view="index"] .plate-topics {
+      grid-column: 4;
+      grid-row: 1;
+      align-self: end;
+      color: #ddd4ee;
+    }
+
+    .catalog[data-view="index"] .plate-footer {
+      grid-column: 4;
+      grid-row: 2;
+      align-self: start;
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .catalog[data-view="index"] .plate-metrics,
+    .catalog[data-view="index"] .plate-eyebrow,
+    .catalog[data-view="index"] .plate-excerpt {
+      display: none;
+    }
+
+    .catalog[data-view="index"] .plate-year {
+      grid-column: 5;
+      grid-row: 1 / span 2;
+      align-self: center;
+      text-align: right;
+      font-size: 1.25rem;
+    }
+
+    .catalog[data-view="index"] .plate-arrow {
+      grid-column: 6;
+      grid-row: 1 / span 2;
+      align-self: center;
+      justify-self: end;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-masthead {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+      gap: 2rem;
+    }
+
+    .catalog-masthead__main {
+      grid-column: span 8;
+    }
+
+    .catalog-masthead__aside {
+      grid-column: span 4;
+      padding-bottom: 0.35rem;
+    }
+
+    .catalog-filters:not([hidden]) {
+      gap: 0.85rem;
+    }
+
+    .catalog-controls {
+      justify-content: flex-start;
+    }
+
+    .catalog-facet {
+      position: relative;
+    }
+
+    .catalog-facet[data-align="start"] .catalog-options,
+    .catalog-facet[data-align="end"] .catalog-options {
+      left: 0;
+      right: auto;
+      width: 19rem;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: clamp(2.75rem, 5vw, 4.75rem) clamp(1.5rem, 3vw, 2.75rem);
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .catalog-plate {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 0.85rem 2.25rem;
+      align-items: stretch;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-header {
+      grid-column: 1 / -1;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-media {
+      grid-column: 1;
+      aspect-ratio: 16 / 9;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-body {
+      grid-column: 2;
+      position: relative;
+      padding: 0.35rem 0 0;
+      gap: 0.7rem;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-body::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto auto;
+      width: 8rem;
+      height: 8rem;
+      background: var(--ink-dots) 0 0 / 0.3rem 0.3rem;
+      mask-image: radial-gradient(circle at top right, #000, transparent 74%);
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-eyebrow {
+      display: inline-flex;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-title {
+      font-size: clamp(2.75rem, 4.8vw, 4.5rem);
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-excerpt {
+      display: block;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:first-child .plate-footer {
+      margin-top: auto;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 2),
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 5) {
+      grid-column: span 7;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 2) .plate-media,
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 5) .plate-media {
+      aspect-ratio: 16 / 9;
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 3),
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 4) {
+      grid-column: span 5;
+      margin-top: clamp(1.75rem, 3.2vw, 3rem);
+    }
+
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 3) .plate-media,
+    .catalog[data-view="editorial"]:not([data-filtered]) .catalog-grid > li:nth-child(4n + 4) .plate-media {
+      aspect-ratio: 16 / 9;
+    }
+
+    .catalog[data-view="editorial"][data-filtered] .catalog-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .catalog[data-view="editorial"][data-filtered][data-shown="2"] .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catalog[data-view="editorial"][data-filtered][data-shown="1"] .catalog-grid {
+      grid-template-columns: minmax(0, 48rem);
+    }
+
+    .catalog-closing {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .catalog[data-no-reveal] .reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .plate-media img,
+    .plate-arrow,
+    .catalog-back span,
+    .catalog-facet summary svg {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const engine = (window as unknown as {
+    __catalogEngine?: {
+      prepareCard: (el: HTMLElement) => any;
+      tokenizeQuery: (raw: string) => string[];
+      matchCard: (card: any, state: any) => { ok: boolean; teamMatch: { name: string; github?: string } | null };
+      applyMatchNote: (card: any, teamMatch: { name: string; github?: string } | null) => void;
+    };
+  }).__catalogEngine;
+
+  const catalog = document.querySelector<HTMLElement>("[data-catalog]");
+  const filters = document.querySelector<HTMLFormElement>("[data-catalog-filters]");
+  const facets = [...document.querySelectorAll<HTMLDetailsElement>("[data-facet]")];
+  const reset = filters?.querySelector<HTMLButtonElement>("button[type=reset]");
+  const queryInput = filters?.querySelector<HTMLInputElement>('input[type="search"]');
+  const clearQueryBtn = filters?.querySelector<HTMLButtonElement>("[data-clear-query]");
+  const filtersToggle = filters?.querySelector<HTMLButtonElement>("[data-filters-toggle]");
+  const filtersPanel = filters?.querySelector<HTMLElement>("[data-filters-panel]");
+  const filtersBadge = filters?.querySelector<HTMLElement>("[data-filters-badge]");
+  const count = document.querySelector<HTMLElement>("[data-count-num]");
+  const countLabel = document.querySelector<HTMLElement>("[data-count-label]");
+  const countOf = document.querySelector<HTMLElement>("[data-count-of]");
+  const countPlural = countLabel?.textContent?.trim() ?? "";
+  const activeChipsWrap = document.querySelector<HTMLElement>("[data-active-chips]");
+  const activeChips = [...document.querySelectorAll<HTMLButtonElement>("[data-clear-chip]")];
+  const empty = document.querySelector<HTMLElement>("[data-catalog-empty]");
+  const clearEmpty = document.querySelector<HTMLButtonElement>("[data-clear-empty]");
+  const viewButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-view-btn]")];
+
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-catalog-project]")].map((element) =>
+    engine ? engine.prepareCard(element) : { el: element }
+  );
+
+  if (catalog && filters && count && empty && reset && engine) {
+    const setFiltersOpen = (open: boolean) => {
+      if (!filtersPanel || !filtersToggle) return;
+      filtersPanel.hidden = !open;
+      filtersToggle.setAttribute("aria-expanded", String(open));
+      catalog.toggleAttribute("data-filters-open", open);
+      if (!open) {
+        for (const facet of facets) {
+          if (facet.open) facet.open = false;
+        }
+      }
+    };
+
+    filtersToggle?.addEventListener("click", () => {
+      if (!filtersPanel) return;
+      setFiltersOpen(filtersPanel.hidden);
+    });
+
+    const update = () => {
+      const data = new FormData(filters);
+      const rawQuery = String(data.get("query") ?? "").trim();
+      const terms = engine.tokenizeQuery(rawQuery);
+      const topic = String(data.get("topic") ?? "");
+      const organizer = String(data.get("organizer") ?? "");
+      const year = String(data.get("year") ?? "");
+      const tech = String(data.get("tech") ?? "");
+
+      if (clearQueryBtn) {
+        clearQueryBtn.hidden = rawQuery.length === 0;
+      }
+
+      let shown = 0;
+      for (const card of cards) {
+        const res = engine.matchCard(card, { terms, topic, organizer, year, tech });
+        card.el.hidden = !res.ok;
+        engine.applyMatchNote(card, res.ok ? res.teamMatch : null);
+        if (res.ok) shown++;
+      }
+
+      const selectedLabels: Record<string, string> = { query: rawQuery };
+      let activeFacetCount = 0;
+      for (const facet of facets) {
+        const checked = facet.querySelector<HTMLInputElement>("input:checked");
+        const valueEl = facet.querySelector<HTMLElement>("[data-facet-value]");
+        const text = checked?.value ? (checked.parentElement?.querySelector(".catalog-option__text")?.textContent ?? "") : "";
+        if (checked?.name) selectedLabels[checked.name] = text;
+        if (checked?.value) activeFacetCount++;
+        if (valueEl) {
+          valueEl.textContent = text;
+          valueEl.hidden = !checked?.value;
+        }
+        facet.toggleAttribute("data-selected", Boolean(checked?.value));
+      }
+
+      if (filtersBadge && filtersToggle) {
+        filtersBadge.textContent = String(activeFacetCount);
+        filtersBadge.hidden = activeFacetCount === 0;
+        filtersToggle.toggleAttribute("data-has-active", activeFacetCount > 0);
+      }
+
+      let hasChips = false;
+      for (const chip of activeChips) {
+        const key = chip.dataset.clearChip ?? "";
+        const val = selectedLabels[key] ?? "";
+        const textEl = chip.querySelector<HTMLElement>("[data-chip-text]");
+        if (val && textEl) {
+          textEl.textContent = `${chip.dataset.chipPrefix}: ${val}`;
+          chip.hidden = false;
+          hasChips = true;
+        } else {
+          chip.hidden = true;
+        }
+      }
+      if (activeChipsWrap) activeChipsWrap.hidden = !hasChips;
+
+      const filtering = Boolean(terms.length || topic || organizer || year || tech);
+      catalog.toggleAttribute("data-filtered", filtering);
+      catalog.setAttribute("data-shown", String(shown));
+      reset.hidden = !filtering;
+      count.textContent = String(shown);
+      if (countLabel) countLabel.textContent = shown === 1 ? countLabel.dataset.singular ?? countPlural : countPlural;
+      if (countOf) countOf.hidden = !filtering;
+      empty.hidden = shown > 0;
+    };
+
+    const clearAllFilters = () => {
+      if (queryInput) queryInput.value = "";
+      for (const facet of facets) {
+        facet.open = false;
+        const defaultRadio = facet.querySelector<HTMLInputElement>('input[value=""]');
+        if (defaultRadio) defaultRadio.checked = true;
+      }
+      update();
+    };
+
+    queryInput?.addEventListener("input", update);
+    clearQueryBtn?.addEventListener("click", () => {
+      if (!queryInput) return;
+      queryInput.value = "";
+      update();
+      queryInput.focus();
+    });
+
+    filters.addEventListener("change", update);
+    filters.addEventListener("reset", (event) => {
+      event.preventDefault();
+      clearAllFilters();
+    });
+
+    for (const facet of facets) {
+      facet.addEventListener("toggle", () => {
+        if (!facet.open) return;
+        for (const other of facets) {
+          if (other !== facet && other.open) other.open = false;
+        }
+      });
+
+      facet.querySelectorAll("label.catalog-option").forEach((option) => {
+        option.addEventListener("click", (event) => {
+          if (event instanceof MouseEvent && event.detail > 0) {
+            requestAnimationFrame(() => {
+              facet.open = false;
+            });
+          }
+        });
+      });
+    }
+
+    for (const chip of activeChips) {
+      chip.addEventListener("click", () => {
+        const key = chip.dataset.clearChip;
+        if (!key) return;
+        if (key === "query") {
+          if (queryInput) queryInput.value = "";
+        } else {
+          const allInput = filters.querySelector<HTMLInputElement>(`input[name="${key}"][value=""]`);
+          if (allInput) allInput.checked = true;
+        }
+        update();
+      });
+    }
+
+    clearEmpty?.addEventListener("click", () => {
+      filters.reset();
+    });
+
+    for (const btn of viewButtons) {
+      btn.addEventListener("click", () => {
+        const nextView = btn.dataset.viewBtn;
+        if (!nextView) return;
+        catalog.setAttribute("data-view", nextView);
+        for (const other of viewButtons) {
+          other.setAttribute("aria-pressed", String(other === btn));
+        }
+      });
+    }
+
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Node)) return;
+      for (const facet of facets) {
+        if (facet.open && !facet.contains(event.target)) facet.open = false;
+      }
+    });
+
+    filters.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const open = facets.find((facet) => facet.open);
+      if (open) {
+        open.open = false;
+        open.querySelector("summary")?.focus();
+        return;
+      }
+      if (filtersPanel && !filtersPanel.hidden && document.activeElement !== queryInput) {
+        setFiltersOpen(false);
+        filtersToggle?.focus();
+      }
+    });
+
+    filters.addEventListener("submit", (event) => {
+      event.preventDefault();
+      queryInput?.blur();
+    });
+
+    const RETURN_STORAGE_KEY = "catalog:return:v1";
+    const saveCatalogState = (clickedSlug = "") => {
+      const data = new FormData(filters);
+      let slugToSave = clickedSlug;
+      if (!slugToSave) {
+        try {
+          const prevRaw = sessionStorage.getItem(RETURN_STORAGE_KEY);
+          if (prevRaw) {
+            const prev = JSON.parse(prevRaw);
+            if (prev && typeof prev.ts === "number" && Date.now() - prev.ts < 1500 && typeof prev.slug === "string") {
+              slugToSave = prev.slug;
+            }
+          }
+        } catch {}
+      }
+      try {
+        sessionStorage.setItem(
+          RETURN_STORAGE_KEY,
+          JSON.stringify({
+            y: window.scrollY,
+            slug: slugToSave,
+            view: catalog.getAttribute("data-view") || "editorial",
+            filtersOpen: filtersPanel ? !filtersPanel.hidden : false,
+            query: String(data.get("query") ?? ""),
+            topic: String(data.get("topic") ?? ""),
+            organizer: String(data.get("organizer") ?? ""),
+            year: String(data.get("year") ?? ""),
+            tech: String(data.get("tech") ?? ""),
+            ts: Date.now(),
+          })
+        );
+      } catch {}
+    };
+
+    for (const card of cards) {
+      const link = card.el.querySelector("a.card-link");
+      link?.addEventListener("click", () => {
+        saveCatalogState(card.el.dataset.slug ?? "");
+      });
+    }
+
+    window.addEventListener("pagehide", () => saveCatalogState(""));
+
+    update();
+  }
+</script>

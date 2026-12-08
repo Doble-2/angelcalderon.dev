@@ -1,0 +1,41 @@
+---
+import type { Project } from "../../../data/projects";
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+  heading?: "h2" | "h3";
+}
+const { project: p, eager = false, heading: Heading = "h3" } = Astro.props;
+const mobileArt = p.cardArt?.mobile ?? p.thumbMobile;
+---
+
+<article class="card project-frame group">
+  <a href={`/projects/${encodeURIComponent(p.slug)}`} class="card-link absolute inset-0 z-10" aria-label={`${p.name}: ${p.subtitle}`}></a>
+  <div class="project-media project-frame__image">
+    <picture>
+      {mobileArt && <source media="(max-width: 639px)" srcset={mobileArt} />}
+      <img src={p.cardArt?.wide ?? p.thumb ?? p.images[0]} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
+    </picture>
+  </div>
+  <div class="project-caption">
+    <div class="project-caption__heading">
+      <Heading class="project-caption__title font-display">{p.name}</Heading>
+      <span class="project-caption__arrow grid h-10 w-10 shrink-0 place-items-center rounded-full" aria-hidden="true">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>
+      </span>
+    </div>
+    <p class="project-caption__description text-pretty">{p.subtitle}</p>
+    {p.metrics?.length && (
+      <dl class="project-metrics">
+        {p.metrics.slice(0, 2).map((m) => (
+          <div class="flex items-baseline gap-1.5">
+            <dt>{m.label}</dt>
+            <dd class="order-first font-semibold tabular-nums">{m.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    <slot />
+  </div>
+</article>
