@@ -9,6 +9,7 @@ export type Project = {
   thumb?: string;
   /** Miniatura vertical (4:5) para la portada en el móvil; si falta, se recorta images[0] */
   thumbMobile?: string;
+  cardArt?: { wide: string; mobile: string };
   tech: { primary: string[]; tools?: string[] };
   metrics?: { label: string; value: string }[];
   links?: { demo?: string; repo?: string; docs?: string };
@@ -40,6 +41,10 @@ export const projects: Project[] = [
       metrics: [{ label: "Historial simulado", value: "6 meses" }, { label: "Hackathon 30X", value: "2.ª edición" }],
     },
     images: ["/projects/ramas/cover.webp", "/projects/ramas/welcome.webp"],
+    cardArt: {
+      wide: "/projects/ramas/card-wide.webp",
+      mobile: "/projects/ramas/card-mobile.webp",
+    },
     tech: {
       primary: ["Flutter", "FastAPI", "Supabase"],
       tools: ["Riverpod", "Belo", "Model Context Protocol"],
@@ -62,6 +67,10 @@ export const projects: Project[] = [
       metrics: [{ label: "Dev3pack · Venezuela", value: "5.º lugar" }, { label: "Evaluación inicial por IA", value: "5,6/10" }],
     },
     images: ["/projects/pernil/cover.webp", "/projects/pernil/dashboard.webp"],
+    cardArt: {
+      wide: "/projects/pernil/card-wide.webp",
+      mobile: "/projects/pernil/card-mobile.webp",
+    },
     tech: {
       primary: ["Flutter", "Node.js", "Rust", "Solana"],
       tools: ["Express", "PostgreSQL", "Render"],
@@ -102,6 +111,10 @@ export const projects: Project[] = [
     ],
     thumb: "/projects/andolimpio/thumb.webp",
     thumbMobile: "/projects/andolimpio/thumb-mobile.webp",
+    cardArt: {
+      wide: "/projects/andolimpio/card-wide.webp",
+      mobile: "/projects/andolimpio/card-mobile.webp",
+    },
     tech: {
       primary: ["Astro", "TypeScript", "Data viz"],
       tools: ["SVG", "node:test", "Vercel"],
@@ -147,6 +160,10 @@ export const projects: Project[] = [
     ],
     thumb: "/projects/osint-d2/thumb.webp",
     thumbMobile: "/projects/osint-d2/thumb-mobile.webp",
+    cardArt: {
+      wide: "/projects/osint-d2/card-wide.webp",
+      mobile: "/projects/osint-d2/card-mobile.webp",
+    },
     tech: {
       primary: ["Python", "AI Agents", "Cybersecurity"],
       tools: ["FastAPI", "Typer", "Playwright", "WeasyPrint", "Docker", "Ollama"],
@@ -160,7 +177,7 @@ export const projects: Project[] = [
       docs: "https://osint-d2.angelcalderon.dev",
     },
     role: "Creator & Security Engineer",
-    dateStart: "2025",
+    dateStart: "2026",
   },
   {
     name: "Céflow",
@@ -192,6 +209,10 @@ export const projects: Project[] = [
     ],
     thumb: "/projects/ceflow/thumb.webp",
     thumbMobile: "/projects/ceflow/thumb-mobile.webp",
+    cardArt: {
+      wide: "/projects/ceflow/card-wide.webp",
+      mobile: "/projects/ceflow/card-mobile.webp",
+    },
     tech: {
       primary: ["React", "Three.js", "AI"],
       tools: ["TypeScript", "Web Workers", "DICOM", "Vercel AI SDK", "Playwright"],
@@ -237,6 +258,10 @@ export const projects: Project[] = [
     ],
     thumb: "/projects/eficense/thumb.webp",
     thumbMobile: "/projects/eficense/thumb-mobile.webp",
+    cardArt: {
+      wide: "/projects/eficense/card-wide.webp",
+      mobile: "/projects/eficense/card-mobile.webp",
+    },
     tech: {
       primary: ["Next.js", "Python", "IoT"],
       tools: ["FastAPI", "PostgreSQL", "Redis", "DeepSeek API"],
@@ -273,6 +298,10 @@ export const projects: Project[] = [
       "/projects/studia/quizes.webp",
       "/projects/studia/themes.webp"
     ],
+    cardArt: {
+      wide: "/projects/studia/card-wide.webp",
+      mobile: "/projects/studia/card-mobile.webp",
+    },
     tech: {
       primary: ["React Native", "Python", "RAG"],
       tools: ["WhatsApp Cloud API", "Vector DB", "FastAPI", "PostgreSQL"],
@@ -306,6 +335,10 @@ export const projects: Project[] = [
       "/projects/scenery/scenery-terminal.webp",
       "/projects/scenery/scenery-search.webp"
     ],
+    cardArt: {
+      wide: "/projects/scenery/card-wide.webp",
+      mobile: "/projects/scenery/card-mobile.webp",
+    },
     tech: {
       primary: ["Python", "Linux"],
       tools: ["Typer", "Rich", "Pillow", "GitHub Actions"],
@@ -343,6 +376,10 @@ export const projects: Project[] = [
       "/projects/born-ai/form.webp",
       "/projects/born-ai/result.webp"
     ],
+    cardArt: {
+      wide: "/projects/born-ai/card-wide.webp",
+      mobile: "/projects/born-ai/card-mobile.webp",
+    },
     tech: {
       primary: ["Next.js", "OpenAI", "TailwindCSS"],
       tools: ["React"],
@@ -384,6 +421,10 @@ export const projects: Project[] = [
       "/projects/appod/archive-2026.webp"
     ],
     thumbMobile: "/projects/appod/thumb-mobile.webp",
+    cardArt: {
+      wide: "/projects/appod/card-wide.webp",
+      mobile: "/projects/appod/card-mobile.webp",
+    },
     tech: {
       primary: ["Flutter", "Dart"],
       tools: ["Firebase", "Vercel", "Python"],
@@ -422,6 +463,10 @@ export const projects: Project[] = [
       "/projects/onbox/home.webp",
       "/projects/onbox/adopt.webp"
     ],
+    cardArt: {
+      wide: "/projects/onbox/card-wide.webp",
+      mobile: "/projects/onbox/card-mobile.webp",
+    },
     tech: {
       primary: ["React", "Vite"],
       tools: ["Frontend"],
@@ -434,4 +479,337 @@ export const projects: Project[] = [
     role: "Frontend Developer",
     dateStart: "2023",
   },
+  {
+    name: "Dona tu Vuelto",
+    slug: "dona-tu-vuelto",
+    es: {
+      subtitle: "Redondea tu pedido de delivery y dona el vuelto a una ONG",
+      description:
+        "Construido en 24 horas durante la primera edición de Yummy Codicon. Un flujo de checkout en React que redondea el monto a pagar al entero superior más cercano y destina la diferencia a la ONG elegida por el usuario.",
+      role: "Desarrollador frontend · equipo",
+      metrics: [
+        { label: "Yummy Codicon", value: "24 h" },
+        { label: "Flujo", value: "Redondeo → ONG" },
+      ],
+    },
+    order: 45,
+    subtitle: "Round up delivery checkout and donate the change to an NGO",
+    description:
+      "Built in 24 hours at the first Yummy Codicon hackathon. A React checkout flow that rounds the order total up to the nearest dollar and lets users send the spare change directly to a chosen NGO.",
+    images: [
+      "/projects/dona-tu-vuelto/cover.webp",
+      "/projects/dona-tu-vuelto/cart.webp",
+      "/projects/dona-tu-vuelto/combos.webp",
+      "/projects/dona-tu-vuelto/finish.webp",
+    ],
+    cardArt: {
+      wide: "/projects/dona-tu-vuelto/card-wide.webp",
+      mobile: "/projects/dona-tu-vuelto/card-mobile.webp",
+    },
+    tech: {
+      primary: ["React", "TypeScript"],
+      tools: ["Frontend"],
+    },
+    metrics: [
+      { label: "Yummy Codicon", value: "24h" },
+      { label: "Flow", value: "Round up → NGO" },
+    ],
+    links: {
+      demo: "https://akrista.github.io/codicon-05-front/combo",
+      repo: "https://github.com/Akrista/codicon-05-front",
+    },
+    role: "Frontend Developer · team",
+    dateStart: "2023",
+  },
 ];
+
+export type TeamMember = { name: string; github?: string };
+
+export const PROJECT_TOPICS = {
+  ai: ["Inteligencia artificial", "Artificial intelligence"],
+  security: ["Seguridad", "Security"],
+  health: ["Salud", "Health"],
+  data: ["Datos y visualización", "Data and visualization"],
+  finance: ["Finanzas", "Finance"],
+  science: ["Ciencia", "Science"],
+  education: ["Educación", "Education"],
+  tools: ["Herramientas", "Tools"],
+  adoption: ["Adopción de mascotas", "Pet adoption"],
+} as const;
+
+export type Topic = keyof typeof PROJECT_TOPICS;
+
+export type ProjectCatalogMeta = {
+  topics: Topic[];
+  event?: { organizer: string; edition: string; editionEn?: string };
+  languages: string[];
+  team: TeamMember[];
+  keywords: string[];
+};
+
+const ANGEL: TeamMember = { name: "Ángel Calderón", github: "Doble-2" };
+const RAMAS_PERNIL_TEAM: TeamMember[] = [
+  ANGEL,
+  { name: "Jesús Escobar", github: "TheYisusMano" },
+  { name: "Willian Hernández", github: "williancristoferhernandezb-png" },
+  { name: "Nelson Uzcategui", github: "nefux" },
+  { name: "David Pérez", github: "davidapd19" },
+];
+const CEFLOW_TEAM: TeamMember[] = [
+  ANGEL,
+  { name: "Luis Aníbal Olivares", github: "anibaldbxd" },
+  { name: "Vicente Herrera", github: "vicenteluquez271-dev" },
+  { name: "Marcelo León", github: "marcebollin" },
+  { name: "Ariana Torres", github: "arianactorres" },
+];
+
+export const PROJECT_CATALOG_META: Record<string, ProjectCatalogMeta> = {
+  "osint-d2": {
+    topics: ["ai", "security"],
+    languages: ["Python"],
+    team: [ANGEL],
+    keywords: [
+      "CLI", "TUI", "Web", "Dashboard", "DeepSeek", "OpenAI", "Ollama", "Local LLM",
+      "PDF", "HIBP", "Gravatar", "PGP", "SSRF", "BM25", "OCEAN", "Obsidian", "JSON",
+      "PNG", "HTML", "MIT", "Open Source", "Agente autónomo", "Autonomous agent",
+      "Ciberseguridad", "Cybersecurity", "Identidad", "Identity", "OSINT", "Torvalds",
+      "Solo", "Individual",
+    ],
+  },
+  ceflow: {
+    topics: ["health", "ai"],
+    event: { organizer: "Platanus", edition: "Platanus Hack 26 · Caracas ft. Yummy" },
+    languages: ["TypeScript", "JavaScript"],
+    team: CEFLOW_TEAM,
+    keywords: [
+      "3D", "Dental", "Odontología", "Odontólogo", "Dentist", "Odontograma", "Odontogram",
+      "FDI", "STL", "OBJ", "PLY", "CBCT", "DICOM", "BVH", "ICP", "Web Workers",
+      "Vercel AI SDK", "Playwright", "Platanus", "Platanus Hack 26", "Yummy", "Caracas",
+      "5.º lugar", "5th place", "Top 23%", "Equipo", "Team", "Hackatón", "Hackathon",
+      "Salud", "Health", "MedTech", "platanus-hack-26-ve-team-18",
+    ],
+  },
+  eficense: {
+    topics: ["security", "finance"],
+    languages: ["Python"],
+    team: [ANGEL],
+    keywords: [
+      "IoT", "Condominio", "Condominium", "Hardware", "Cámaras", "Cameras", "Hikvision",
+      "Telegram", "Bot", "QR", "DeepSeek", "DeepSeek API", "WebSockets", "FastAPI",
+      "PostgreSQL", "Redis", "Next.js", "Python", "Seguridad", "Security", "Finanzas",
+      "Finance", "México", "Efisence", "Efisencehome", "ESP32", "Visitas", "Visitors",
+      "Solo", "Individual", "Lead",
+    ],
+  },
+  andolimpio: {
+    topics: ["data", "finance"],
+    languages: ["TypeScript"],
+    team: [ANGEL],
+    keywords: [
+      "ENCOVI", "ENCOVI 2025", "UCAB", "Venezuela", "Ingreso", "Income", "Deciles",
+      "Economía", "Economy", "Datos cívicos", "Civic data", "Visualización", "Data viz",
+      "SVG", "node:test", "Vercel", "Astro", "TypeScript", "Estadística", "Statistics",
+      "Solo", "Individual",
+    ],
+  },
+  appod: {
+    topics: ["science"],
+    languages: ["Dart", "Python"],
+    team: [ANGEL],
+    keywords: [
+      "NASA", "APOD", "Astronomía", "Astronomy", "Espacio", "Space", "Calendario",
+      "Calendar", "Offline", "Sin conexión", "Android", "Mobile", "Móvil", "Web",
+      "Flutter", "Dart", "Firebase", "Vercel", "Python", "Fotografía", "Photography",
+      "30 años", "Solo", "Individual",
+    ],
+  },
+  pernil: {
+    topics: ["finance"],
+    event: { organizer: "Dev3pack", edition: "Dev3pack Global Hackathon · Nov. 2026" },
+    languages: ["Dart", "JavaScript", "Rust"],
+    team: RAMAS_PERNIL_TEAM,
+    keywords: [
+      "Solana", "Devnet", "Web3", "Blockchain", "Crypto", "Cripto", "USDC", "Rust",
+      "Flutter", "Dart", "Node.js", "Express", "PostgreSQL", "Render", "Botes", "Pots",
+      "Gastos", "Expenses", "Dev3pack", "5.º lugar", "5th place", "Venezuela",
+      "Diagramas", "Equipo", "Team", "Hackatón", "Hackathon", "Finanzas", "Finance", "Fintech",
+    ],
+  },
+  ramas: {
+    topics: ["finance"],
+    event: {
+      organizer: "30X",
+      edition: "Hackathon 30X · 2.ª edición",
+      editionEn: "Hackathon 30X · 2nd edition",
+    },
+    languages: ["Dart", "Python"],
+    team: RAMAS_PERNIL_TEAM,
+    keywords: [
+      "Belo", "Ahorro", "Savings", "Dólares", "Pesos", "Cotizaciones", "Exchange rate",
+      "MCP", "Model Context Protocol", "OAuth", "Riverpod", "Supabase", "FastAPI",
+      "Flutter", "Dart", "Python", "30X", "Hackathon 30X", "2.ª edición", "2nd edition",
+      "Equipo", "Team", "Hackatón", "Hackathon", "Finanzas", "Finance", "Fintech",
+    ],
+  },
+  scenery: {
+    topics: ["tools"],
+    languages: ["Python"],
+    team: [ANGEL],
+    keywords: [
+      "Linux", "Hyprland", "Wayland", "Kitty", "Waybar", "CLI", "TUI", "Terminal",
+      "Wallpapers", "Fondos de pantalla", "Typer", "Rich", "Pillow", "GitHub Actions",
+      "Python", "Open Source", "Herramientas", "Tools", "Solo", "Individual",
+    ],
+  },
+  "born-ai": {
+    topics: ["ai", "science"],
+    event: { organizer: "Lexpin", edition: "Codicon 2024 · Lexpin" },
+    languages: ["JavaScript"],
+    team: [ANGEL],
+    keywords: [
+      "LLM", "OpenAI", "Genética", "Genetics", "Predicción", "Predictive", "Next.js",
+      "React", "TailwindCSS", "JavaScript", "Lexpin", "Codicon", "Codicon 2024",
+      "2.º lugar", "2nd place", "Premio", "Award", "Hackatón", "Hackathon", "Herencia",
+      "Ciencia", "Science", "Salud",
+    ],
+  },
+  studia: {
+    topics: ["education", "ai"],
+    languages: ["Python"],
+    team: [ANGEL],
+    keywords: [
+      "RAG", "EdTech", "Educación", "Education", "Colegios", "Schools", "Tutor",
+      "WhatsApp", "WhatsApp Cloud API", "Vector DB", "Quiz", "Quizzes", "React Native",
+      "Mobile", "Móvil", "Android", "iOS", "FastAPI", "PostgreSQL", "Python", "SaaS",
+      "Solo", "Individual",
+    ],
+  },
+  onbox: {
+    topics: ["adoption"],
+    event: { organizer: "Lexpin", edition: "Codicon 2023 · Lexpin" },
+    languages: ["JavaScript", "Python"],
+    team: [ANGEL, { name: "Raishid", github: "raishid" }, { name: "Fededav" }],
+    keywords: [
+      "Mascotas", "Pets", "Adopción", "Adoption", "React", "Vite", "JavaScript",
+      "Python", "Frontend", "Lexpin", "Codicon", "Codicon 2023", "48h", "Equipo",
+      "Team", "Hackatón", "Hackathon", "codicon-project", "Pixel Perfect",
+    ],
+  },
+  "dona-tu-vuelto": {
+    topics: ["finance"],
+    event: {
+      organizer: "Yummy",
+      edition: "Yummy Codicon · Ago. 2023",
+      editionEn: "Yummy Codicon · Aug 2023",
+    },
+    languages: ["TypeScript", "JavaScript"],
+    team: [ANGEL, { name: "Akrista", github: "Akrista" }],
+    keywords: [
+      "Yummy", "Codicon", "Yummy Codicon", "Delivery", "Vuelto", "Donación", "Donation",
+      "ONG", "NGO", "Redondeo", "Rounding", "Math.ceil", "React", "TypeScript", "24h",
+      "Hackatón", "Hackathon", "Venezuela", "Fintech", "Impacto social", "Social impact",
+      "Equipo", "Team", "codicon-05-front",
+    ],
+  },
+};
+
+export const getProjectMeta = (slug: string): ProjectCatalogMeta | undefined => PROJECT_CATALOG_META[slug];
+
+/** Encuentra los proyectos destacados más relacionados según temática, stack, equipo y evento */
+export function findRelatedProjects(
+  slug: string,
+  lang: string,
+  limit = 4
+): { project: Project; index: number; total: number; reasons: string[] }[] {
+  const current = projects.find((p) => p.slug === slug);
+  const candidates = featured();
+  if (!current || candidates.length === 0) return [];
+
+  const en = lang === "en";
+  const curMeta = PROJECT_CATALOG_META[current.slug];
+  const curTopics = new Set(curMeta?.topics ?? []);
+  const curPrimary = new Set([...(current.tech?.primary ?? []), ...(curMeta?.languages ?? [])]);
+  const curTools = new Set(current.tech?.tools ?? []);
+  const curKeywords = new Set((curMeta?.keywords ?? []).map((k) => k.toLowerCase()));
+  const curTeammates = new Set(
+    (curMeta?.team ?? [])
+      .map((m) => (m.github || m.name).toLowerCase())
+      .filter((id) => id !== "doble-2")
+  );
+
+  const scored: { candidate: Project; idx: number; score: number; reasons: string[] }[] = [];
+
+  candidates.forEach((cand, idx) => {
+    if (cand.slug === current.slug) return;
+    const meta = PROJECT_CATALOG_META[cand.slug];
+    let score = 0;
+    const reasons: string[] = [];
+
+    // 1. Shared topics (+5 each)
+    for (const topic of meta?.topics ?? []) {
+      if (curTopics.has(topic)) {
+        score += 5;
+        reasons.push(PROJECT_TOPICS[topic][en ? 1 : 0]);
+      }
+    }
+
+    // 2. Shared collaborators beyond Ángel (+6)
+    const candTeammates = (meta?.team ?? [])
+      .map((m) => (m.github || m.name).toLowerCase())
+      .filter((id) => id !== "doble-2");
+    if (candTeammates.some((id) => curTeammates.has(id))) {
+      score += 6;
+      reasons.push(en ? "Same team" : "Mismo equipo");
+    }
+
+    // 3. Shared primary tech / language (+4 each)
+    const candPrimary = new Set([...(cand.tech?.primary ?? []), ...(meta?.languages ?? [])]);
+    for (const tech of candPrimary) {
+      if (curPrimary.has(tech)) {
+        score += 4;
+        if (!reasons.includes(tech)) reasons.push(tech);
+      }
+    }
+
+    // 4. Shared tools (+2 each)
+    for (const tool of cand.tech?.tools ?? []) {
+      if (curTools.has(tool)) {
+        score += 2;
+        if (!reasons.includes(tool)) reasons.push(tool);
+      }
+    }
+
+    // 5. Hackathon organizer / format traits
+    if (curMeta?.event && meta?.event) {
+      if (curMeta.event.organizer === meta.event.organizer) {
+        score += 4;
+        reasons.push(meta.event.organizer);
+      } else {
+        score += 1.5;
+      }
+    }
+
+    for (const trait of ["cli", "tui", "mobile", "open source"]) {
+      if (curKeywords.has(trait) && (meta?.keywords ?? []).some((k) => k.toLowerCase() === trait)) {
+        score += 1.5;
+      }
+    }
+
+    if (cand.dateStart === current.dateStart) {
+      score += 0.5;
+    }
+
+    scored.push({ candidate: cand, idx, score, reasons });
+  });
+
+  scored.sort((a, b) => b.score - a.score || b.candidate.order - a.candidate.order);
+
+  return scored.slice(0, limit).map((item) => ({
+    project: localize(item.candidate, lang),
+    index: item.idx,
+    total: candidates.length,
+    reasons: item.reasons.slice(0, 2),
+  }));
+}
+
+export const findRelatedProject = (slug: string, lang: string) => findRelatedProjects(slug, lang, 1)[0] ?? null;

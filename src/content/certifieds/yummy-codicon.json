@@ -1,10 +1,14 @@
 {
-  "name": "Yummy Codicon",
+  "name": "Yummy Codicon · Dona tu Vuelto",
+  "name_en": "Yummy Codicon · Dona tu Vuelto",
   "platform": "Yummy",
   "date": "27/08/2023",
   "order": 8,
   "code": null,
   "asset": "yummy-codicon",
-  "name_en": "Yummy Codicon",
-  "kind": "hackathon"
+  "pdf": true,
+  "project": "dona-tu-vuelto",
+  "kind": "hackathon",
+  "note": "Primera edición de Yummy Codicon (26–27 ago. 2023, 24h). Desarrollamos Dona tu Vuelto para redondear el checkout de delivery y donar la diferencia a una ONG.",
+  "note_en": "First edition of Yummy Codicon (Aug 26–27, 2023, 24h). Built Dona tu Vuelto to round delivery checkout totals up and donate the difference to an NGO."
 }

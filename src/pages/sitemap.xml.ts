@@ -29,6 +29,13 @@ export const GET = ({ site }: { site?: URL }) => {
         { hreflang: "x-default", href: `${base}/` },
       ],
     },
+    {
+      loc: `${base}/projects`,
+      lastmod: now,
+      changefreq: "monthly",
+      priority: "0.8",
+      alternates: [],
+    },
     ...[...projects]
       .sort((a, b) => b.order - a.order)
       .map((p) => ({

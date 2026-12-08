@@ -1,0 +1,252 @@
+---
+import ProjectLayout from "../../layouts/ProjectLayout.astro";
+import { projects } from "../../data/projects";
+import { resolveLangFromRequest } from "../../lib/lang";
+
+const project = projects.find((p) => p.slug === "dona-tu-vuelto");
+if (!project) return Astro.redirect("/404");
+
+const lang = resolveLangFromRequest(Astro.request);
+const es = lang === "es";
+
+const combos = [
+  { id: 1, label: "Combo #1", store: "McDonald's", subtotal: 9.2 },
+  { id: 2, label: "Combo #2", store: "Burger King", subtotal: 12.0 },
+  { id: 3, label: "Combo #3", store: "KFC", subtotal: 15.0 },
+  { id: 4, label: "Combo #4", store: "Subway", subtotal: 13.5 },
+  { id: 5, label: "Combo #5", store: "Pizza Hut", subtotal: 8.0 },
+];
+
+const copy = es
+  ? {
+      subtitle: "Redondea tu pedido de delivery y dona el vuelto a una ONG",
+      metrics: [{ label: "Yummy Codicon", value: "24 h" }, { label: "Flujo", value: "Redondeo → ONG" }],
+      summary:
+        "Lo construimos en 24 horas durante la primera edición de Yummy Codicon. En lugar de perder centavos o complicar el vuelto en efectivo, el checkout redondea al entero superior más cercano y envía esa diferencia a la ONG elegida por el usuario.",
+      howTitle: "Cómo funciona",
+      steps: [
+        ["Eliges el pedido", "Seleccionas tu combo en el flujo de compra, con su subtotal real en dólares."],
+        ["Redondeo al entero", "Si el monto tiene decimales (ej. $9,20), se calcula la diferencia hasta el entero siguiente ($0,80)."],
+        ["Vuelto directo a una ONG", "Un solo switch en el carrito activa la donación sin fricción antes de completar la orden."],
+      ],
+      demoKicker: "Algoritmo de redondeo",
+      demoTitle: "Pruébalo con los combos reales",
+      demoLead: "Selecciona uno de los 5 combos de la demo y activa o desactiva el redondeo para ver el cálculo exacto.",
+      subtotalLabel: "Subtotal del pedido",
+      donationLabel: "Donativo ONG",
+      totalLabel: "Total a pagar",
+      toggleLabel: "Redondear y donar el vuelto",
+      exactNote: "Este combo ya tiene monto exacto ($0 de vuelto).",
+      eventKicker: "Yummy Codicon · 26–27 ago. 2023",
+      eventTitle: "24 horas resolviendo un problema cotidiano",
+      eventBody:
+        "Durante la primera edición de Codicon organizada por Yummy en agosto de 2023, convertimos un problema real de pagos y vueltos en delivery en un flujo opt-in claro que fomenta micro-donaciones.",
+      certLink: "Ver certificado de participación",
+    }
+  : {
+      subtitle: project.subtitle,
+      metrics: undefined,
+      summary:
+        "Built in 24 hours at the first edition of Yummy Codicon. Instead of awkward cash change, the checkout flow rounds the order total up to the next dollar and routes the spare cents to an NGO chosen by the user.",
+      howTitle: "How it works",
+      steps: [
+        ["Pick an order", "Select a meal combo inside the checkout flow with its real subtotal in USD."],
+        ["Round up to the dollar", "When the total has cents (e.g. $9.20), the app computes the exact difference to the next whole dollar ($0.80)."],
+        ["Spare change to an NGO", "A single switch in the cart enables the micro-donation smoothly before completing the order."],
+      ],
+      demoKicker: "Rounding algorithm",
+      demoTitle: "Try it with the real combos",
+      demoLead: "Select any of the 5 demo combos and toggle rounding to inspect the live checkout calculation.",
+      subtotalLabel: "Order subtotal",
+      donationLabel: "NGO donation",
+      totalLabel: "Final total",
+      toggleLabel: "Round up and donate change",
+      exactNote: "This combo is already an exact dollar amount ($0.00 change).",
+      eventKicker: "Yummy Codicon · Aug 26–27, 2023",
+      eventTitle: "24 hours tackling an everyday payment problem",
+      eventBody:
+        "At Yummy's inaugural Codicon hackathon in August 2023, we turned friction around spare change in delivery orders into a frictionless opt-in micro-donation flow.",
+      certLink: "View participation certificate",
+    };
+
+const TEAL = "#5eead4";
+---
+
+<ProjectLayout
+  project={project}
+  cover="/projects/dona-tu-vuelto/cover.webp"
+  gallery={[
+    "/projects/dona-tu-vuelto/cart.webp",
+    "/projects/dona-tu-vuelto/combos.webp",
+    "/projects/dona-tu-vuelto/finish.webp",
+  ]}
+  summary={copy.summary}
+  subtitle={copy.subtitle}
+  metrics={copy.metrics}
+  title={`${project.name} — ${copy.subtitle} | Ángel Calderón`}
+>
+  <!-- 1. Flujo en 3 pasos -->
+  <section class="container-page pb-20 md:pb-28">
+    <div class="container-content">
+      <h2 class="type-h2">{copy.howTitle}</h2>
+      <ol class="mt-10 grid gap-4 md:grid-cols-3">
+        {copy.steps.map(([title, text], i) => (
+          <li class="card reveal p-6 md:p-7">
+            <span class="font-display text-5xl leading-none" style={`color:${TEAL}`}>0{i + 1}</span>
+            <h3 class="mt-4 text-xl font-semibold text-white">{title}</h3>
+            <p class="mt-2 text-muted-foreground">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2. Simulador interactivo de redondeo -->
+  <section class="container-page pb-20 md:pb-28">
+    <div class="container-content grid items-start gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <p class="type-meta" style={`color:${TEAL}`}>{copy.demoKicker}</p>
+        <h2 class="mt-4 type-h2">{copy.demoTitle}</h2>
+        <p class="mt-4 text-muted-foreground">{copy.demoLead}</p>
+
+        <div class="mt-7 flex flex-wrap gap-2" role="group" aria-label="Combos">
+          {combos.map((c, idx) => (
+            <button
+              type="button"
+              class="dona-combo-btn"
+              data-combo-btn
+              data-subtotal={c.subtotal}
+              aria-pressed={idx === 0 ? "true" : "false"}
+            >
+              <span>{c.store}</span>
+              <span class="tabular-nums opacity-75">${c.subtotal.toFixed(2)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="card reveal p-6 md:p-8 border-[#5eead4]/25 bg-gradient-to-br from-[#102426]/80 to-[#141324]">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div>
+              <p class="text-xs uppercase tracking-widest text-white/50">Checkout</p>
+              <p class="mt-1 text-lg font-semibold text-white" data-dona-store>McDonald's · Combo #1</p>
+            </div>
+            <label class="inline-flex cursor-pointer items-center gap-3 select-none">
+              <span class="text-sm text-white/80">{copy.toggleLabel}</span>
+              <input type="checkbox" class="sr-only peer" data-dona-toggle checked />
+              <span class="relative h-6 w-11 rounded-full bg-white/15 transition-colors peer-checked:bg-[#489d93] after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
+            </label>
+          </div>
+
+          <dl class="mt-5 space-y-3 text-sm md:text-base">
+            <div class="flex items-center justify-between text-white/75">
+              <dt>{copy.subtotalLabel}</dt>
+              <dd class="font-mono tabular-nums text-white" data-dona-sub>$9.20</dd>
+            </div>
+            <div class="flex items-center justify-between rounded-lg border border-[#5eead4]/25 bg-[#489d93]/15 px-3.5 py-2.5 text-[#99f6e4]">
+              <dt>{copy.donationLabel}</dt>
+              <dd class="font-mono font-semibold tabular-nums" data-dona-diff>+$0.80</dd>
+            </div>
+            <div class="flex items-center justify-between border-t border-white/10 pt-4 text-lg font-semibold text-white">
+              <dt>{copy.totalLabel}</dt>
+              <dd class="font-display text-3xl tabular-nums" style={`color:${TEAL}`} data-dona-total>$10.00</dd>
+            </div>
+          </dl>
+
+          <p class="mt-4 text-xs text-white/55" data-dona-exact hidden>{copy.exactNote}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Contexto del evento y certificado -->
+  <section class="container-page pb-20 md:pb-28">
+    <div class="container-content">
+      <div class="card reveal p-6 md:p-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <p class="type-meta" style={`color:${TEAL}`}>{copy.eventKicker}</p>
+          <h2 class="mt-3 text-2xl md:text-3xl font-semibold text-white">{copy.eventTitle}</h2>
+          <p class="mt-3 text-muted-foreground">{copy.eventBody}</p>
+        </div>
+        <a
+          href="/certifieds/yummy-codicon.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary shrink-0"
+        >
+          {copy.certLink} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</ProjectLayout>
+
+<style>
+  .dona-combo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(255 255 255 / 0.04);
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .dona-combo-btn:hover {
+    border-color: rgb(94 234 212 / 0.5);
+  }
+
+  .dona-combo-btn[aria-pressed="true"] {
+    border-color: #5eead4;
+    background: rgba(72, 157, 147, 0.22);
+    color: #fff;
+  }
+</style>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-combo-btn]")];
+  const toggle = document.querySelector<HTMLInputElement>("[data-dona-toggle]");
+  const storeEl = document.querySelector<HTMLElement>("[data-dona-store]");
+  const subEl = document.querySelector<HTMLElement>("[data-dona-sub]");
+  const diffEl = document.querySelector<HTMLElement>("[data-dona-diff]");
+  const totalEl = document.querySelector<HTMLElement>("[data-dona-total]");
+  const exactEl = document.querySelector<HTMLElement>("[data-dona-exact]");
+
+  if (buttons.length && toggle && storeEl && subEl && diffEl && totalEl && exactEl) {
+    let currentIndex = 0;
+    const names = ["McDonald's · Combo #1", "Burger King · Combo #2", "KFC · Combo #3", "Subway · Combo #4", "Pizza Hut · Combo #5"];
+
+    const render = () => {
+      const btn = buttons[currentIndex];
+      const sub = Number(btn.dataset.subtotal || 0);
+      const rounded = Math.ceil(sub);
+      const diff = Number((rounded - sub).toFixed(2));
+      const active = toggle.checked;
+      const finalTotal = active ? sub + diff : sub;
+
+      storeEl.textContent = names[currentIndex] || "";
+      subEl.textContent = `$${sub.toFixed(2)}`;
+      diffEl.textContent = active ? `+$${diff.toFixed(2)}` : "$0.00";
+      totalEl.textContent = `$${finalTotal.toFixed(2)}`;
+      exactEl.hidden = diff > 0;
+    };
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        currentIndex = idx;
+        buttons.forEach((other, i) => other.setAttribute("aria-pressed", String(i === idx)));
+        render();
+      });
+    });
+
+    toggle.addEventListener("change", render);
+    render();
+  }
+</script>
