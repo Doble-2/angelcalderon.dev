@@ -17,6 +17,45 @@ const combos = [
   { id: 5, label: "Combo #5", store: "Pizza Hut", subtotal: 8.0 },
 ];
 
+const eventPhotos = [
+  {
+    src: "/projects/dona-tu-vuelto/event/1.webp",
+    alt: es
+      ? "El equipo completo frente al banner de Yummy durante la primera edición de Codicon"
+      : "The full team in front of the Yummy banner at the first edition of Codicon",
+    pos: "object-[center_22%]",
+  },
+  {
+    src: "/projects/dona-tu-vuelto/event/4.webp",
+    alt: es
+      ? "Cobertura en vivo de Globovisión Noticias durante Yummy Codicon el 27 de agosto de 2023"
+      : "Live Globovisión Noticias broadcast coverage during Yummy Codicon on August 27, 2023",
+    pos: "object-[center_25%]",
+  },
+  {
+    src: "/projects/dona-tu-vuelto/event/3.webp",
+    alt: es
+      ? "Jornada de desarrollo del equipo en las oficinas de Yummy durante el hackatón"
+      : "Team coding session inside Yummy offices during the hackathon",
+    pos: "object-center",
+  },
+  {
+    src: "/projects/dona-tu-vuelto/event/2.webp",
+    alt: es
+      ? "Selfie en la entrada de Yummy tras completar el maratón de programación"
+      : "Team selfie at Yummy entrance after finishing the coding marathon",
+    pos: "object-[center_35%]",
+  },
+];
+
+const team = [
+  { name: "Ángel Calderón", github: "Doble-2", area: "Frontend" },
+  { name: "Jorge Thomas", github: "akrista", area: "Full-stack" },
+  { name: "Darwin Lozada", github: "DarwinLozada", area: "Frontend" },
+  { name: "Alexis Fraudita", github: "alefram", area: "Full-stack" },
+  { name: "Jorge Alfonzo", github: "gorritocodes", area: "Backend" },
+];
+
 const copy = es
   ? {
       subtitle: "Redondea tu pedido de delivery y dona el vuelto a una ONG",
@@ -42,6 +81,8 @@ const copy = es
       eventBody:
         "Durante la primera edición de Codicon organizada por Yummy en agosto de 2023, convertimos un problema real de pagos y vueltos en delivery en un flujo opt-in claro que fomenta micro-donaciones.",
       certLink: "Ver certificado de participación",
+      photosTitle: "El evento",
+      teamTitle: "El equipo",
     }
   : {
       subtitle: project.subtitle,
@@ -67,6 +108,8 @@ const copy = es
       eventBody:
         "At Yummy's inaugural Codicon hackathon in August 2023, we turned friction around spare change in delivery orders into a frictionless opt-in micro-donation flow.",
       certLink: "View participation certificate",
+      photosTitle: "The event",
+      teamTitle: "The team",
     };
 
 const TEAL = "#5eead4";
@@ -178,6 +221,49 @@ const TEAL = "#5eead4";
           {copy.certLink} <span aria-hidden="true">↗</span>
         </a>
       </div>
+    </div>
+  </section>
+
+  <!-- 4. El evento (fotos de referencia) -->
+  <section class="container-page pb-20 md:pb-28">
+    <div class="container-content">
+      <h2 class="type-h2">{copy.photosTitle}</h2>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2">
+        {eventPhotos.map((p) => (
+          <button type="button" class="reveal card block overflow-hidden p-0" data-zoom={p.src} aria-label={p.alt}>
+            <img
+              src={p.src}
+              alt={p.alt}
+              class={`aspect-[3/2] w-full object-cover ${p.pos} transition-transform duration-700 hover:scale-[1.02]`}
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. El equipo -->
+  <section class="container-page pb-24 md:pb-32">
+    <div class="container-content">
+      <h2 class="type-h2">{copy.teamTitle}</h2>
+      <ul class="mt-10 flex flex-wrap gap-3">
+        {team.map((member) => (
+          <li>
+            <a
+              class="tag inline-flex items-center gap-2 px-4 py-2 text-sm hover:text-white"
+              href={`https://github.com/${member.github}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{member.name}</span>
+              <span class="text-white/40">@{member.github}</span>
+              <span class="text-xs text-[#5eead4]/80">· {member.area}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 </ProjectLayout>

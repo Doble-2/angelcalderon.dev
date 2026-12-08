@@ -562,6 +562,13 @@ const CEFLOW_TEAM: TeamMember[] = [
   { name: "Marcelo León", github: "marcebollin" },
   { name: "Ariana Torres", github: "arianactorres" },
 ];
+const DONA_TU_VUELTO_TEAM: TeamMember[] = [
+  ANGEL,
+  { name: "Jorge Thomas", github: "akrista" },
+  { name: "Darwin Lozada", github: "DarwinLozada" },
+  { name: "Alexis Fraudita", github: "alefram" },
+  { name: "Jorge Alfonzo", github: "gorritocodes" },
+];
 
 export const PROJECT_CATALOG_META: Record<string, ProjectCatalogMeta> = {
   "osint-d2": {
@@ -703,12 +710,12 @@ export const PROJECT_CATALOG_META: Record<string, ProjectCatalogMeta> = {
       editionEn: "Yummy Codicon · Aug 2023",
     },
     languages: ["TypeScript", "JavaScript"],
-    team: [ANGEL, { name: "Akrista", github: "Akrista" }],
+    team: DONA_TU_VUELTO_TEAM,
     keywords: [
       "Yummy", "Codicon", "Yummy Codicon", "Delivery", "Vuelto", "Donación", "Donation",
       "ONG", "NGO", "Redondeo", "Rounding", "Math.ceil", "React", "TypeScript", "24h",
       "Hackatón", "Hackathon", "Venezuela", "Fintech", "Impacto social", "Social impact",
-      "Equipo", "Team", "codicon-05-front",
+      "Equipo", "Team", "codicon-05-front", "codicon-05-back", "Globovisión",
     ],
   },
 };
